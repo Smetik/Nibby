@@ -1,0 +1,156 @@
+<mxfile host="Electron" agent="ChatGPT">
+  <diagram id="nibby-usecase" name="Page-1">
+    <mxGraphModel dx="1542" dy="848" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=1;align=left;verticalAlign=top;spacingTop=8;spacingLeft=8;" value="Система Nibby" vertex="1">
+          <mxGeometry height="760" width="1060" x="210" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="100" parent="2" style="ellipse;whiteSpace=wrap;html=1;" value="Зарегистрироваться" vertex="1">
+          <mxGeometry height="60" width="190" x="20" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="101" parent="2" style="ellipse;whiteSpace=wrap;html=1;" value="Войти в аккаунт" vertex="1">
+          <mxGeometry height="60" width="190" x="60" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="102" parent="2" style="ellipse;whiteSpace=wrap;html=1;" value="Создать группу" vertex="1">
+          <mxGeometry height="60" width="190" x="300" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="103" parent="2" style="ellipse;whiteSpace=wrap;html=1;" value="Получить код приглашения" vertex="1">
+          <mxGeometry height="60" width="230" x="190" y="614.5" as="geometry" />
+        </mxCell>
+        <mxCell id="104" parent="2" style="ellipse;whiteSpace=wrap;html=1;" value="Вступить в группу по коду" vertex="1">
+          <mxGeometry height="60" width="250" x="10" y="680" as="geometry" />
+        </mxCell>
+        <mxCell id="110" parent="2" style="ellipse;whiteSpace=wrap;html=1;" value="Добавить покупку" vertex="1">
+          <mxGeometry height="60" width="220" x="360" y="390" as="geometry" />
+        </mxCell>
+        <mxCell id="111" parent="2" style="ellipse;whiteSpace=wrap;html=1;" value="Добавить покупку вручную" vertex="1">
+          <mxGeometry height="60" width="300" x="480" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="112" parent="2" style="ellipse;whiteSpace=wrap;html=1;" value="Отсканировать штрихкод" vertex="1">
+          <mxGeometry height="60" width="260" x="690" y="310" as="geometry" />
+        </mxCell>
+        <mxCell id="113" parent="2" style="ellipse;whiteSpace=wrap;html=1;" value="Получить сведения о продукте" vertex="1">
+          <mxGeometry height="60" width="240" x="770" y="170" as="geometry" />
+        </mxCell>
+        <mxCell id="114" parent="2" style="ellipse;whiteSpace=wrap;html=1;" value="Задать способ учёта покупки" vertex="1">
+          <mxGeometry height="60" width="300" x="570" y="510" as="geometry" />
+        </mxCell>
+        <mxCell id="115" parent="2" style="ellipse;whiteSpace=wrap;html=1;" value="Покупка только для себя" vertex="1">
+          <mxGeometry height="60" width="180" x="490" y="660" as="geometry" />
+        </mxCell>
+        <mxCell id="116" parent="2" style="ellipse;whiteSpace=wrap;html=1;" value="Разделить стоимость поровну" vertex="1">
+          <mxGeometry height="60" width="200" x="810" y="670" as="geometry" />
+        </mxCell>
+        <mxCell id="117" parent="2" style="ellipse;whiteSpace=wrap;html=1;" value="Учитывать по потреблению" vertex="1">
+          <mxGeometry height="60" width="200" x="835" y="410" as="geometry" />
+        </mxCell>
+        <mxCell id="120" parent="2" style="ellipse;whiteSpace=wrap;html=1;" value="Отметить потребление продукта" vertex="1">
+          <mxGeometry height="60" width="250" x="530" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="121" parent="2" style="ellipse;whiteSpace=wrap;html=1;" value="Просмотреть остатки продуктов" vertex="1">
+          <mxGeometry height="60" width="250" x="800" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="122" parent="2" style="ellipse;whiteSpace=wrap;html=1;" value="Просмотреть историю операций" vertex="1">
+          <mxGeometry height="60" width="250" x="170" y="310" as="geometry" />
+        </mxCell>
+        <mxCell id="123" parent="2" style="ellipse;whiteSpace=wrap;html=1;" value="Просмотреть баланс и задолженности" vertex="1">
+          <mxGeometry height="60" width="290" x="270" y="540" as="geometry" />
+        </mxCell>
+        <mxCell id="124" parent="2" style="ellipse;whiteSpace=wrap;html=1;" value="Настроить правила учёта" vertex="1">
+          <mxGeometry height="60" width="210" x="30" y="480" as="geometry" />
+        </mxCell>
+        <mxCell id="300" edge="1" parent="2" source="110" style="dashed=1;endArrow=open;html=1;" target="114" value="&lt;&lt;include&gt;&gt;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="301" edge="1" parent="2" source="111" style="dashed=1;endArrow=open;html=1;" target="110" value="&lt;&lt;extend&gt;&gt;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="302" edge="1" parent="2" source="112" style="dashed=1;endArrow=open;html=1;" target="110" value="&lt;&lt;extend&gt;&gt;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="303" edge="1" parent="2" source="112" style="dashed=1;endArrow=open;html=1;" target="113" value="&lt;&lt;include&gt;&gt;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="304" edge="1" parent="2" source="115" style="dashed=1;endArrow=open;html=1;" target="114" value="&lt;&lt;extend&gt;&gt;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="305" edge="1" parent="2" source="116" style="dashed=1;endArrow=open;html=1;" target="114" value="&lt;&lt;extend&gt;&gt;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="306" edge="1" parent="2" source="117" style="dashed=1;endArrow=open;html=1;" target="114" value="&lt;&lt;extend&gt;&gt;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="6yOOVt3L5r835elJH4BK-307" edge="1" parent="2" source="103" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="103">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="10" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" value="Пользователь" vertex="1">
+          <mxGeometry height="120" width="60" x="20" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="11" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" value="Open Food Facts API" vertex="1">
+          <mxGeometry height="140" width="70" x="1400" y="280" as="geometry" />
+        </mxCell>
+        <mxCell id="200" edge="1" parent="1" source="10" style="endArrow=none;html=1;" target="100">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="201" edge="1" parent="1" source="10" style="endArrow=none;html=1;" target="101">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="202" edge="1" parent="1" source="10" style="endArrow=none;html=1;" target="102">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="320" y="300" />
+              <mxPoint x="510" y="220" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="203" edge="1" parent="1" source="10" style="endArrow=none;html=1;entryX=0;entryY=0;entryDx=0;entryDy=0;" target="103">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="230" y="600" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="204" edge="1" parent="1" source="10" style="endArrow=none;html=1;entryX=0;entryY=0;entryDx=0;entryDy=0;" target="104">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="205" edge="1" parent="1" source="10" style="endArrow=none;html=1;" target="110">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="206" edge="1" parent="1" source="10" style="endArrow=none;html=1;" target="120">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="540" y="240" />
+              <mxPoint x="840" y="140" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="207" edge="1" parent="1" source="10" style="endArrow=none;html=1;" target="121">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="770" y="220" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="208" edge="1" parent="1" source="10" style="endArrow=none;html=1;" target="122">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="209" edge="1" parent="1" source="10" style="endArrow=none;html=1;" target="123">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="450" y="490" />
+              <mxPoint x="510" y="520" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="210" edge="1" parent="1" source="10" style="endArrow=none;html=1;entryX=0.052;entryY=0.267;entryDx=0;entryDy=0;entryPerimeter=0;" target="124">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="211" edge="1" parent="1" source="11" style="endArrow=none;html=1;" target="113">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
