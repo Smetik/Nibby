@@ -1,0 +1,181 @@
+<mxfile host="Electron" agent="ChatGPT">
+  <diagram id="nibby-domain-v2" name="Domain · Диаграмма классов">
+    <mxGraphModel dx="2053" dy="1378" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2140" pageHeight="1550" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="cls_User" parent="1" style="swimlane;startSize=50;horizontal=1;rounded=0;shadow=0;html=1;container=1;collapsible=0;fillColor=#e1d5e7;swimlaneFillColor=#FFFFFF;strokeColor=#9673a6;strokeWidth=1.7;fontSize=23;fontStyle=1;fontFamily=Arial;align=center;verticalAlign=middle;" value="User" vertex="1">
+          <mxGeometry height="134" width="340" x="100" y="206" as="geometry" />
+        </mxCell>
+        <mxCell id="attrs_User" parent="cls_User" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=17;fontColor=#202B3B;spacingLeft=13;spacingTop=10;strokeColor=none;fillColor=none;" value="+ id: UserId&amp;lt;br&amp;gt;+ displayName: String" vertex="1">
+          <mxGeometry height="82" width="335" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Household" parent="1" style="swimlane;startSize=50;horizontal=1;rounded=0;shadow=0;html=1;container=1;collapsible=0;fillColor=#e1d5e7;swimlaneFillColor=#FFFFFF;strokeColor=#9673a6;strokeWidth=1.7;fontSize=23;fontStyle=1;fontFamily=Arial;align=center;verticalAlign=middle;" value="Household" vertex="1">
+          <mxGeometry height="200" width="385" x="650" y="205" as="geometry" />
+        </mxCell>
+        <mxCell id="attrs_Household" parent="cls_Household" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=17;fontColor=#202B3B;spacingLeft=13;spacingTop=10;strokeColor=none;fillColor=none;" value="+ id: GroupId&amp;lt;br&amp;gt;+ name: String&amp;lt;br&amp;gt;+ currencyCode: String&amp;lt;br&amp;gt;+ invitationCode: String" vertex="1">
+          <mxGeometry height="148" width="380" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Product" parent="1" style="swimlane;startSize=50;horizontal=1;rounded=0;shadow=0;html=1;container=1;collapsible=0;fillColor=#e1d5e7;swimlaneFillColor=#FFFFFF;strokeColor=#9673a6;strokeWidth=1.7;fontSize=23;fontStyle=1;fontFamily=Arial;align=center;verticalAlign=middle;" value="Product" vertex="1">
+          <mxGeometry height="167" width="340" x="1370" y="202" as="geometry" />
+        </mxCell>
+        <mxCell id="attrs_Product" parent="cls_Product" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=17;fontColor=#202B3B;spacingLeft=13;spacingTop=10;strokeColor=none;fillColor=none;" value="+ id: ProductId&amp;lt;br&amp;gt;+ name: String&amp;lt;br&amp;gt;+ baseUnit: UnitType" vertex="1">
+          <mxGeometry height="115" width="335" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="enum_UnitType" parent="1" style="swimlane;startSize=56;horizontal=1;rounded=0;html=1;container=1;collapsible=0;fillColor=#FFF4DD;swimlaneFillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.6;fontColor=#172334;fontSize=19;fontStyle=1;align=center;verticalAlign=middle;" value="«enumeration» UnitType" vertex="1">
+          <mxGeometry height="167" width="310" x="1790" y="202" as="geometry" />
+        </mxCell>
+        <mxCell id="enum_values_UnitType" parent="enum_UnitType" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=17;fontColor=#202B3B;spacingLeft=12;spacingTop=10;strokeColor=none;fillColor=none;" value="GRAM&amp;lt;br&amp;gt;MILLILITER&amp;lt;br&amp;gt;PIECE" vertex="1">
+          <mxGeometry height="111" width="310" y="56" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Membership" parent="1" style="swimlane;startSize=50;horizontal=1;rounded=0;shadow=0;html=1;container=1;collapsible=0;fillColor=#e1d5e7;swimlaneFillColor=#FFFFFF;strokeColor=#9673a6;strokeWidth=1.7;fontSize=23;fontStyle=1;fontFamily=Arial;align=center;verticalAlign=middle;" value="Membership" vertex="1">
+          <mxGeometry height="134" width="370" x="130" y="540" as="geometry" />
+        </mxCell>
+        <mxCell id="attrs_Membership" parent="cls_Membership" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=17;fontColor=#202B3B;spacingLeft=13;spacingTop=10;strokeColor=none;fillColor=none;" value="+ userId: UserId&amp;lt;br&amp;gt;+ groupId: GroupId" vertex="1">
+          <mxGeometry height="82" width="365" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Repayment" parent="1" style="swimlane;startSize=50;horizontal=1;rounded=0;shadow=0;html=1;container=1;collapsible=0;fillColor=#e1d5e7;swimlaneFillColor=#FFFFFF;strokeColor=#9673a6;strokeWidth=1.7;fontSize=23;fontStyle=1;fontFamily=Arial;align=center;verticalAlign=middle;" value="Repayment" vertex="1">
+          <mxGeometry height="233" width="380" x="640" y="580" as="geometry" />
+        </mxCell>
+        <mxCell id="attrs_Repayment" parent="cls_Repayment" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=17;fontColor=#202B3B;spacingLeft=13;spacingTop=10;strokeColor=none;fillColor=none;" value="+ id: RepaymentId&amp;lt;br&amp;gt;+ groupId: GroupId&amp;lt;br&amp;gt;+ fromUserId: UserId&amp;lt;br&amp;gt;+ toUserId: UserId&amp;lt;br&amp;gt;+ amountMinor: Long" vertex="1">
+          <mxGeometry height="181" width="375" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_PurchaseLot" parent="1" style="swimlane;startSize=50;horizontal=1;rounded=0;shadow=0;html=1;container=1;collapsible=0;fillColor=#e1d5e7;swimlaneFillColor=#FFFFFF;strokeColor=#9673a6;strokeWidth=1.7;fontSize=23;fontStyle=1;fontFamily=Arial;align=center;verticalAlign=middle;" value="PurchaseLot" vertex="1">
+          <mxGeometry height="332" width="460" x="1095" y="510" as="geometry" />
+        </mxCell>
+        <mxCell id="attrs_PurchaseLot" parent="cls_PurchaseLot" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=17;fontColor=#202B3B;spacingLeft=13;spacingTop=10;strokeColor=none;fillColor=none;" value="+ id: LotId&amp;lt;br&amp;gt;+ groupId: GroupId&amp;lt;br&amp;gt;+ productId: ProductId&amp;lt;br&amp;gt;+ payerId: UserId&amp;lt;br&amp;gt;+ originalQty: Long&amp;lt;br&amp;gt;+ remainingQty: Long&amp;lt;br&amp;gt;+ priceMinor: Long&amp;lt;br&amp;gt;+ mode: SplitMode" vertex="1">
+          <mxGeometry height="280" width="455" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="enum_SplitMode" parent="1" style="swimlane;startSize=56;horizontal=1;rounded=0;html=1;container=1;collapsible=0;fillColor=#FFF4DD;swimlaneFillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.6;fontColor=#172334;fontSize=19;fontStyle=1;align=center;verticalAlign=middle;" value="«enumeration» SplitMode" vertex="1">
+          <mxGeometry height="167" width="400" x="1715" y="610" as="geometry" />
+        </mxCell>
+        <mxCell id="enum_values_SplitMode" parent="enum_SplitMode" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=17;fontColor=#202B3B;spacingLeft=12;spacingTop=10;strokeColor=none;fillColor=none;" value="PERSONAL&amp;lt;br&amp;gt;EQUAL&amp;lt;br&amp;gt;BY_CONSUMPTION" vertex="1">
+          <mxGeometry height="111" width="400" y="56" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_SplitParticipant" parent="1" style="swimlane;startSize=50;horizontal=1;rounded=0;shadow=0;html=1;container=1;collapsible=0;fillColor=#e1d5e7;swimlaneFillColor=#FFFFFF;strokeColor=#9673a6;strokeWidth=1.7;fontSize=23;fontStyle=1;fontFamily=Arial;align=center;verticalAlign=middle;" value="SplitParticipant" vertex="1">
+          <mxGeometry height="134" width="385" x="1030" y="957" as="geometry" />
+        </mxCell>
+        <mxCell id="attrs_SplitParticipant" parent="cls_SplitParticipant" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=17;fontColor=#202B3B;spacingLeft=13;spacingTop=10;strokeColor=none;fillColor=none;" value="+ lotId: LotId&amp;lt;br&amp;gt;+ userId: UserId" vertex="1">
+          <mxGeometry height="82" width="380" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_ConsumptionEvent" parent="1" style="swimlane;startSize=50;horizontal=1;rounded=0;shadow=0;html=1;container=1;collapsible=0;fillColor=#e1d5e7;swimlaneFillColor=#FFFFFF;strokeColor=#9673a6;strokeWidth=1.7;fontSize=23;fontStyle=1;fontFamily=Arial;align=center;verticalAlign=middle;" value="ConsumptionEvent" vertex="1">
+          <mxGeometry height="200" width="430" x="1600" y="957" as="geometry" />
+        </mxCell>
+        <mxCell id="attrs_ConsumptionEvent" parent="cls_ConsumptionEvent" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=17;fontColor=#202B3B;spacingLeft=13;spacingTop=10;strokeColor=none;fillColor=none;" value="+ id: EventId&amp;lt;br&amp;gt;+ lotId: LotId&amp;lt;br&amp;gt;+ consumerId: UserId&amp;lt;br&amp;gt;+ quantity: Long" vertex="1">
+          <mxGeometry height="148" width="425" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Debt" parent="1" style="swimlane;startSize=50;horizontal=1;rounded=0;shadow=0;html=1;container=1;collapsible=0;fillColor=#e1d5e7;swimlaneFillColor=#FFFFFF;strokeColor=#9673a6;strokeWidth=1.7;fontSize=23;fontStyle=1;fontFamily=Arial;align=center;verticalAlign=middle;" value="«derived» Debt" vertex="1">
+          <mxGeometry height="167" width="425" x="410" y="940.5" as="geometry" />
+        </mxCell>
+        <mxCell id="attrs_Debt" parent="cls_Debt" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=17;fontColor=#202B3B;spacingLeft=13;spacingTop=10;strokeColor=none;fillColor=none;" value="+ debtorId: UserId&amp;lt;br&amp;gt;+ creditorId: UserId&amp;lt;br&amp;gt;+ amountMinor: Long" vertex="1">
+          <mxGeometry height="115" width="420" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="a_user_member" edge="1" parent="1" style="rounded=0;orthogonalLoop=1;jettySize=16;html=1;endArrow=none;startArrow=none;strokeColor=#334155;strokeWidth=2;entryX=0.35;entryY=0;entryDx=0;entryDy=0;entryPerimeter=1;" target="cls_Membership" value="">
+          <mxGeometry relative="1" x="0.0381" as="geometry">
+            <mxPoint x="259.5" y="338" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a_user_member_src" connectable="0" parent="a_user_member" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontSize=15;fontColor=#123047;labelBackgroundColor=#FFFFFF;" value="1" vertex="1">
+          <mxGeometry relative="1" x="-1" as="geometry">
+            <mxPoint x="-16" y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a_user_member_dst" connectable="0" parent="a_user_member" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontSize=15;fontColor=#123047;labelBackgroundColor=#FFFFFF;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="0.9984" as="geometry">
+            <mxPoint x="14" y="-12" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a_house_member" edge="1" parent="1" source="cls_Household" style="rounded=0;orthogonalLoop=1;jettySize=16;html=1;endArrow=none;startArrow=none;strokeColor=#334155;strokeWidth=2;exitX=0;exitY=0.64;exitDx=0;exitDy=0;exitPerimeter=1;entryX=1;entryY=0.35;entryDx=0;entryDy=0;entryPerimeter=1;" target="cls_Membership" value="">
+          <mxGeometry relative="1" x="0.0142" as="geometry" />
+        </mxCell>
+        <mxCell id="a_house_member_src" connectable="0" parent="a_house_member" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontSize=15;fontColor=#123047;labelBackgroundColor=#FFFFFF;" value="1" vertex="1">
+          <mxGeometry relative="1" x="-1" as="geometry">
+            <mxPoint x="-12" y="-12" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a_house_member_dst" connectable="0" parent="a_house_member" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontSize=15;fontColor=#123047;labelBackgroundColor=#FFFFFF;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="1" as="geometry">
+            <mxPoint x="15" y="-12" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a_house_repayment" edge="1" parent="1" source="attrs_Household" style="rounded=0;orthogonalLoop=1;jettySize=16;html=1;endArrow=none;startArrow=none;strokeColor=#334155;strokeWidth=2;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.52;entryY=0;entryDx=0;entryDy=0;entryPerimeter=1;" target="cls_Repayment" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_house_repayment_src" connectable="0" parent="a_house_repayment" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontSize=15;fontColor=#123047;labelBackgroundColor=#FFFFFF;" value="1" vertex="1">
+          <mxGeometry relative="1" x="-1" as="geometry">
+            <mxPoint x="-16" y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a_house_repayment_dst" connectable="0" parent="a_house_repayment" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontSize=15;fontColor=#123047;labelBackgroundColor=#FFFFFF;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="0.9955" as="geometry">
+            <mxPoint x="13" y="-12" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a_house_lot" edge="1" parent="1" source="cls_Household" style="rounded=0;orthogonalLoop=1;jettySize=16;html=1;endArrow=none;startArrow=none;strokeColor=#334155;strokeWidth=2;exitX=1;exitY=0.58;exitDx=0;exitDy=0;exitPerimeter=1;" target="cls_PurchaseLot" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_house_lot_src" connectable="0" parent="a_house_lot" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontSize=15;fontColor=#123047;labelBackgroundColor=#FFFFFF;" value="1" vertex="1">
+          <mxGeometry relative="1" x="-1" as="geometry">
+            <mxPoint x="5" y="-17" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a_house_lot_dst" connectable="0" parent="a_house_lot" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontSize=15;fontColor=#123047;labelBackgroundColor=#FFFFFF;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="0.997" as="geometry">
+            <mxPoint x="10" y="-12" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a_product_lot" edge="1" parent="1" source="cls_Product" style="rounded=0;orthogonalLoop=1;jettySize=16;html=1;endArrow=none;startArrow=none;strokeColor=#334155;strokeWidth=2;exitX=0.44;exitY=1;exitDx=0;exitDy=0;exitPerimeter=1;entryX=0.6;entryY=0;entryDx=0;entryDy=0;entryPerimeter=1;" target="cls_PurchaseLot" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_product_lot_src" connectable="0" parent="a_product_lot" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontSize=15;fontColor=#123047;labelBackgroundColor=#FFFFFF;" value="1" vertex="1">
+          <mxGeometry relative="1" x="-1" as="geometry">
+            <mxPoint x="-20" y="-13" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a_product_lot_dst" connectable="0" parent="a_product_lot" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontSize=15;fontColor=#123047;labelBackgroundColor=#FFFFFF;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="1" as="geometry">
+            <mxPoint x="17" y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a_lot_split" edge="1" parent="1" source="cls_PurchaseLot" style="rounded=0;orthogonalLoop=1;jettySize=16;html=1;endArrow=none;startArrow=none;strokeColor=#334155;strokeWidth=2;exitX=0.22;exitY=1;exitDx=0;exitDy=0;exitPerimeter=1;entryX=0.432;entryY=0.031;entryDx=0;entryDy=0;entryPerimeter=0;" target="cls_SplitParticipant" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_lot_split_src" connectable="0" parent="a_lot_split" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontSize=15;fontColor=#123047;labelBackgroundColor=#FFFFFF;" value="1" vertex="1">
+          <mxGeometry relative="1" x="-1" as="geometry">
+            <mxPoint x="-12" y="-13" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a_lot_split_dst" connectable="0" parent="a_lot_split" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontSize=15;fontColor=#123047;labelBackgroundColor=#FFFFFF;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="0.9975" as="geometry">
+            <mxPoint x="12" y="-15" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a_lot_consume" edge="1" parent="1" source="cls_PurchaseLot" style="rounded=0;orthogonalLoop=1;jettySize=16;html=1;endArrow=none;startArrow=none;strokeColor=#334155;strokeWidth=2;exitX=0.83;exitY=1;exitDx=0;exitDy=0;exitPerimeter=1;entryX=0.38;entryY=0;entryDx=0;entryDy=0;entryPerimeter=1;" target="cls_ConsumptionEvent" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_lot_consume_src" connectable="0" parent="a_lot_consume" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontSize=15;fontColor=#123047;labelBackgroundColor=#FFFFFF;" value="1" vertex="1">
+          <mxGeometry relative="1" x="-1" as="geometry">
+            <mxPoint x="-11" y="-13" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a_lot_consume_dst" connectable="0" parent="a_lot_consume" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontSize=15;fontColor=#123047;labelBackgroundColor=#FFFFFF;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="1" as="geometry">
+            <mxPoint x="12" y="-15" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="d_lot_mode" edge="1" parent="1" source="attrs_PurchaseLot" style="rounded=0;html=1;dashed=1;dashPattern=7 5;endArrow=open;endFill=0;startArrow=none;strokeColor=#64748B;strokeWidth=1.8;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.48;entryDx=0;entryDy=0;entryPerimeter=1;" target="enum_SplitMode" value="">
+          <mxGeometry relative="1" x="-0.1167" as="geometry" />
+        </mxCell>
+        <mxCell id="d_product_unit" edge="1" parent="1" source="cls_Product" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;dashPattern=7 5;endArrow=open;endFill=0;startArrow=none;strokeColor=#64748B;strokeWidth=1.8;exitX=1;exitY=0.55;exitDx=0;exitDy=0;exitPerimeter=1;entryX=0;entryY=0.55;entryDx=0;entryDy=0;entryPerimeter=1;" target="enum_UnitType" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d_debt_repayment" edge="1" parent="1" source="cls_Debt" style="rounded=0;html=1;dashed=1;dashPattern=7 5;endArrow=open;endFill=0;startArrow=none;strokeColor=#64748B;strokeWidth=1.8;exitX=0.75;exitY=0;exitDx=0;exitDy=0;entryX=0.25;entryY=1;entryDx=0;entryDy=0;" target="attrs_Repayment" value="">
+          <mxGeometry relative="1" x="-0.1522" as="geometry" />
+        </mxCell>
+        <mxCell id="d_debt_purchase" edge="1" parent="1" source="cls_Debt" style="rounded=0;html=1;dashed=1;dashPattern=7 5;endArrow=open;endFill=0;startArrow=none;strokeColor=#64748B;strokeWidth=1.8;exitX=1;exitY=0.58;exitDx=0;exitDy=0;exitPerimeter=1;entryX=0;entryY=0.92;entryDx=0;entryDy=0;entryPerimeter=1;" target="cls_PurchaseLot" value="">
+          <mxGeometry relative="1" x="-0.161" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
