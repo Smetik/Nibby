@@ -56,6 +56,12 @@
 
 [Открыть дизайн-систему Nibby в Figma](https://www.figma.com/design/hOSmpxTzpOeHdp4crxBSmE/Nibby---Design-System)
 
+## Интерактивный прототип
+
+[Открыть прототип Nibby](https://www.figma.com/proto/hOSmpxTzpOeHdp4crxBSmE/Nibby-%E2%80%94-Design-System?node-id=75-279&t=gTEayNUiIdc1bw1a-1&scaling=min-zoom&content-scaling=fixed&page-id=44%3A38&starting-point-node-id=75%3A279&show-proto-sidebar=1)
+
+[Карта навигации](https://www.figma.com/design/hOSmpxTzpOeHdp4crxBSmE/Nibby-Design-System?node-id=109-38)
+
 ## Статус проекта
 
 Проект находится на этапе проектирования. Перечисленные возможности и технологии являются планируемыми.
