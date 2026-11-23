@@ -1,179 +1,424 @@
-<mxfile host="Electron" agent="ChatGPT">
-  <diagram id="nibby-domain-v2" name="Domain · Диаграмма классов">
-    <mxGraphModel dx="2053" dy="1378" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2140" pageHeight="1550" math="0" shadow="0">
+<mxfile host="Electron">
+  <diagram id="nibby-domain-v2" name="Nibby — классы предметной области">
+    <mxGraphModel dx="1285" dy="820" grid="1" gridSize="2" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="841.8897637795277" pageHeight="595.2755905511812" background="#FFFFFF" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="cls_User" parent="1" style="swimlane;startSize=50;horizontal=1;rounded=0;shadow=0;html=1;container=1;collapsible=0;fillColor=#e1d5e7;swimlaneFillColor=#FFFFFF;strokeColor=#9673a6;strokeWidth=1.7;fontSize=23;fontStyle=1;fontFamily=Arial;align=center;verticalAlign=middle;" value="User" vertex="1">
-          <mxGeometry height="134" width="340" x="100" y="206" as="geometry" />
+        <mxCell id="cls_User" parent="1" style="rounded=0;html=1;container=1;collapsible=0;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.6;" value="" vertex="1">
+          <mxGeometry height="36.85039370078741" width="153.0708661417323" y="11.338582677165356" as="geometry" />
         </mxCell>
-        <mxCell id="attrs_User" parent="cls_User" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=17;fontColor=#202B3B;spacingLeft=13;spacingTop=10;strokeColor=none;fillColor=none;" value="+ id: UserId&amp;lt;br&amp;gt;+ displayName: String" vertex="1">
-          <mxGeometry height="82" width="335" y="50" as="geometry" />
+        <mxCell id="name_User" connectable="0" parent="cls_User" style="text;html=1;whiteSpace=nowrap;overflow=visible;align=center;verticalAlign=top;fontFamily=Arial;fontSize=11.05;fontColor=#202020;fontStyle=1;strokeColor=none;fillColor=none;spacing=0;" value="User" vertex="1">
+          <mxGeometry height="14.173228346456694" width="153.0708661417323" as="geometry" />
         </mxCell>
-        <mxCell id="cls_Household" parent="1" style="swimlane;startSize=50;horizontal=1;rounded=0;shadow=0;html=1;container=1;collapsible=0;fillColor=#e1d5e7;swimlaneFillColor=#FFFFFF;strokeColor=#9673a6;strokeWidth=1.7;fontSize=23;fontStyle=1;fontFamily=Arial;align=center;verticalAlign=middle;" value="Household" vertex="1">
-          <mxGeometry height="200" width="385" x="650" y="205" as="geometry" />
+        <mxCell id="sep_User_0" connectable="0" parent="cls_User" style="rounded=0;fillColor=#333333;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="0.4251968503937008" width="153.0708661417323" y="18.212598425196852" as="geometry" />
         </mxCell>
-        <mxCell id="attrs_Household" parent="cls_Household" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=17;fontColor=#202B3B;spacingLeft=13;spacingTop=10;strokeColor=none;fillColor=none;" value="+ id: GroupId&amp;lt;br&amp;gt;+ name: String&amp;lt;br&amp;gt;+ currencyCode: String&amp;lt;br&amp;gt;+ invitationCode: String" vertex="1">
-          <mxGeometry height="148" width="380" y="50" as="geometry" />
+        <mxCell id="attrs_User" connectable="0" parent="cls_User" style="text;html=1;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=top;fontFamily=Arial;fontSize=10.1;fontColor=#202020;fontStyle=0;strokeColor=none;fillColor=none;spacing=0;" value="&lt;div style=&quot;line-height:116%;white-space:pre;&quot;&gt;- displayName: String&lt;/div&gt;" vertex="1">
+          <mxGeometry height="15.590551181102363" width="144.56692913385828" x="4.251968503937008" y="20.551181102362207" as="geometry" />
         </mxCell>
-        <mxCell id="cls_Product" parent="1" style="swimlane;startSize=50;horizontal=1;rounded=0;shadow=0;html=1;container=1;collapsible=0;fillColor=#e1d5e7;swimlaneFillColor=#FFFFFF;strokeColor=#9673a6;strokeWidth=1.7;fontSize=23;fontStyle=1;fontFamily=Arial;align=center;verticalAlign=middle;" value="Product" vertex="1">
-          <mxGeometry height="167" width="340" x="1370" y="202" as="geometry" />
+        <mxCell id="cls_Membership" parent="1" responsibility="Membership state and history; isActive queries existing local state. Leave/exclusion and debt checks belong to group scenarios." style="rounded=0;html=1;container=1;collapsible=0;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.6;" value="" vertex="1">
+          <mxGeometry height="70.86614173228347" width="155.90551181102364" x="198.42519685039372" as="geometry" />
         </mxCell>
-        <mxCell id="attrs_Product" parent="cls_Product" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=17;fontColor=#202B3B;spacingLeft=13;spacingTop=10;strokeColor=none;fillColor=none;" value="+ id: ProductId&amp;lt;br&amp;gt;+ name: String&amp;lt;br&amp;gt;+ baseUnit: UnitType" vertex="1">
-          <mxGeometry height="115" width="335" y="50" as="geometry" />
+        <mxCell id="name_Membership" connectable="0" parent="cls_Membership" style="text;html=1;whiteSpace=nowrap;overflow=visible;align=center;verticalAlign=top;fontFamily=Arial;fontSize=11.05;fontColor=#202020;fontStyle=1;strokeColor=none;fillColor=none;spacing=0;" value="Membership" vertex="1">
+          <mxGeometry height="14.173228346456694" width="155.90551181102364" as="geometry" />
         </mxCell>
-        <mxCell id="enum_UnitType" parent="1" style="swimlane;startSize=56;horizontal=1;rounded=0;html=1;container=1;collapsible=0;fillColor=#FFF4DD;swimlaneFillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.6;fontColor=#172334;fontSize=19;fontStyle=1;align=center;verticalAlign=middle;" value="«enumeration» UnitType" vertex="1">
-          <mxGeometry height="167" width="310" x="1790" y="202" as="geometry" />
+        <mxCell id="sep_Membership_0" connectable="0" parent="cls_Membership" style="rounded=0;fillColor=#333333;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="0.4251968503937008" width="155.90551181102364" y="18.212598425196852" as="geometry" />
         </mxCell>
-        <mxCell id="enum_values_UnitType" parent="enum_UnitType" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=17;fontColor=#202B3B;spacingLeft=12;spacingTop=10;strokeColor=none;fillColor=none;" value="GRAM&amp;lt;br&amp;gt;MILLILITER&amp;lt;br&amp;gt;PIECE" vertex="1">
-          <mxGeometry height="111" width="310" y="56" as="geometry" />
+        <mxCell id="sep_Membership_1" connectable="0" parent="cls_Membership" style="rounded=0;fillColor=#333333;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="0.4251968503937008" width="155.90551181102364" y="48.25984251968505" as="geometry" />
         </mxCell>
-        <mxCell id="cls_Membership" parent="1" style="swimlane;startSize=50;horizontal=1;rounded=0;shadow=0;html=1;container=1;collapsible=0;fillColor=#e1d5e7;swimlaneFillColor=#FFFFFF;strokeColor=#9673a6;strokeWidth=1.7;fontSize=23;fontStyle=1;fontFamily=Arial;align=center;verticalAlign=middle;" value="Membership" vertex="1">
-          <mxGeometry height="134" width="370" x="130" y="540" as="geometry" />
+        <mxCell id="attrs_Membership" connectable="0" parent="cls_Membership" style="text;html=1;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=top;fontFamily=Arial;fontSize=10.1;fontColor=#202020;fontStyle=0;strokeColor=none;fillColor=none;spacing=0;" value="&lt;div style=&quot;line-height:116%;white-space:pre;&quot;&gt;- role: GroupRole&lt;/div&gt;&lt;div style=&quot;line-height:116%;white-space:pre;&quot;&gt;- state: MemberState&lt;/div&gt;" vertex="1">
+          <mxGeometry height="27.212598425196852" width="147.40157480314963" x="4.251968503937008" y="20.551181102362207" as="geometry" />
         </mxCell>
-        <mxCell id="attrs_Membership" parent="cls_Membership" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=17;fontColor=#202B3B;spacingLeft=13;spacingTop=10;strokeColor=none;fillColor=none;" value="+ userId: UserId&amp;lt;br&amp;gt;+ groupId: GroupId" vertex="1">
-          <mxGeometry height="82" width="365" y="50" as="geometry" />
+        <mxCell id="ops_Membership" connectable="0" parent="cls_Membership" style="text;html=1;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=top;fontFamily=Arial;fontSize=10.1;fontColor=#202020;fontStyle=0;strokeColor=none;fillColor=none;spacing=0;" value="&lt;div style=&quot;line-height:116%;white-space:pre;&quot;&gt;+ isActive(): Boolean {query}&lt;/div&gt;" vertex="1">
+          <mxGeometry height="19.559055118110237" width="147.40157480314963" x="4.251968503937008" y="50.5984251968504" as="geometry" />
         </mxCell>
-        <mxCell id="cls_Repayment" parent="1" style="swimlane;startSize=50;horizontal=1;rounded=0;shadow=0;html=1;container=1;collapsible=0;fillColor=#e1d5e7;swimlaneFillColor=#FFFFFF;strokeColor=#9673a6;strokeWidth=1.7;fontSize=23;fontStyle=1;fontFamily=Arial;align=center;verticalAlign=middle;" value="Repayment" vertex="1">
-          <mxGeometry height="233" width="380" x="640" y="580" as="geometry" />
+        <mxCell id="cls_Household" parent="1" style="rounded=0;html=1;container=1;collapsible=0;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.6;" value="" vertex="1">
+          <mxGeometry height="48.472440944881896" width="144.56692913385828" x="399.68503937007875" as="geometry" />
         </mxCell>
-        <mxCell id="attrs_Repayment" parent="cls_Repayment" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=17;fontColor=#202B3B;spacingLeft=13;spacingTop=10;strokeColor=none;fillColor=none;" value="+ id: RepaymentId&amp;lt;br&amp;gt;+ groupId: GroupId&amp;lt;br&amp;gt;+ fromUserId: UserId&amp;lt;br&amp;gt;+ toUserId: UserId&amp;lt;br&amp;gt;+ amountMinor: Long" vertex="1">
-          <mxGeometry height="181" width="375" y="50" as="geometry" />
+        <mxCell id="name_Household" connectable="0" parent="cls_Household" style="text;html=1;whiteSpace=nowrap;overflow=visible;align=center;verticalAlign=top;fontFamily=Arial;fontSize=11.05;fontColor=#202020;fontStyle=1;strokeColor=none;fillColor=none;spacing=0;" value="Household" vertex="1">
+          <mxGeometry height="14.173228346456694" width="144.56692913385828" as="geometry" />
         </mxCell>
-        <mxCell id="cls_PurchaseLot" parent="1" style="swimlane;startSize=50;horizontal=1;rounded=0;shadow=0;html=1;container=1;collapsible=0;fillColor=#e1d5e7;swimlaneFillColor=#FFFFFF;strokeColor=#9673a6;strokeWidth=1.7;fontSize=23;fontStyle=1;fontFamily=Arial;align=center;verticalAlign=middle;" value="PurchaseLot" vertex="1">
-          <mxGeometry height="332" width="460" x="1095" y="510" as="geometry" />
+        <mxCell id="sep_Household_0" connectable="0" parent="cls_Household" style="rounded=0;fillColor=#333333;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="0.4251968503937008" width="144.56692913385828" y="18.212598425196852" as="geometry" />
         </mxCell>
-        <mxCell id="attrs_PurchaseLot" parent="cls_PurchaseLot" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=17;fontColor=#202B3B;spacingLeft=13;spacingTop=10;strokeColor=none;fillColor=none;" value="+ id: LotId&amp;lt;br&amp;gt;+ groupId: GroupId&amp;lt;br&amp;gt;+ productId: ProductId&amp;lt;br&amp;gt;+ payerId: UserId&amp;lt;br&amp;gt;+ originalQty: Long&amp;lt;br&amp;gt;+ remainingQty: Long&amp;lt;br&amp;gt;+ priceMinor: Long&amp;lt;br&amp;gt;+ mode: SplitMode" vertex="1">
-          <mxGeometry height="280" width="455" y="50" as="geometry" />
+        <mxCell id="attrs_Household" connectable="0" parent="cls_Household" style="text;html=1;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=top;fontFamily=Arial;fontSize=10.1;fontColor=#202020;fontStyle=0;strokeColor=none;fillColor=none;spacing=0;" value="&lt;div style=&quot;line-height:116%;white-space:pre;&quot;&gt;- name: String&lt;/div&gt;&lt;div style=&quot;line-height:116%;white-space:pre;&quot;&gt;- currencyCode: String&lt;/div&gt;" vertex="1">
+          <mxGeometry height="27.212598425196852" width="136.06299212598427" x="4.251968503937008" y="20.551181102362207" as="geometry" />
         </mxCell>
-        <mxCell id="enum_SplitMode" parent="1" style="swimlane;startSize=56;horizontal=1;rounded=0;html=1;container=1;collapsible=0;fillColor=#FFF4DD;swimlaneFillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.6;fontColor=#172334;fontSize=19;fontStyle=1;align=center;verticalAlign=middle;" value="«enumeration» SplitMode" vertex="1">
-          <mxGeometry height="167" width="400" x="1715" y="610" as="geometry" />
+        <mxCell id="cls_Product" parent="1" style="rounded=0;html=1;container=1;collapsible=0;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.6;" value="" vertex="1">
+          <mxGeometry height="48.472440944881896" width="130.3937007874016" x="198.42519685039372" y="181.4173228346457" as="geometry" />
         </mxCell>
-        <mxCell id="enum_values_SplitMode" parent="enum_SplitMode" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=17;fontColor=#202B3B;spacingLeft=12;spacingTop=10;strokeColor=none;fillColor=none;" value="PERSONAL&amp;lt;br&amp;gt;EQUAL&amp;lt;br&amp;gt;BY_CONSUMPTION" vertex="1">
-          <mxGeometry height="111" width="400" y="56" as="geometry" />
+        <mxCell id="name_Product" connectable="0" parent="cls_Product" style="text;html=1;whiteSpace=nowrap;overflow=visible;align=center;verticalAlign=top;fontFamily=Arial;fontSize=11.05;fontColor=#202020;fontStyle=1;strokeColor=none;fillColor=none;spacing=0;" value="Product" vertex="1">
+          <mxGeometry height="14.173228346456694" width="130.3937007874016" as="geometry" />
         </mxCell>
-        <mxCell id="cls_SplitParticipant" parent="1" style="swimlane;startSize=50;horizontal=1;rounded=0;shadow=0;html=1;container=1;collapsible=0;fillColor=#e1d5e7;swimlaneFillColor=#FFFFFF;strokeColor=#9673a6;strokeWidth=1.7;fontSize=23;fontStyle=1;fontFamily=Arial;align=center;verticalAlign=middle;" value="SplitParticipant" vertex="1">
-          <mxGeometry height="134" width="385" x="1030" y="957" as="geometry" />
+        <mxCell id="sep_Product_0" connectable="0" parent="cls_Product" style="rounded=0;fillColor=#333333;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="0.4251968503937008" width="130.3937007874016" y="18.212598425196852" as="geometry" />
         </mxCell>
-        <mxCell id="attrs_SplitParticipant" parent="cls_SplitParticipant" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=17;fontColor=#202B3B;spacingLeft=13;spacingTop=10;strokeColor=none;fillColor=none;" value="+ lotId: LotId&amp;lt;br&amp;gt;+ userId: UserId" vertex="1">
-          <mxGeometry height="82" width="380" y="50" as="geometry" />
+        <mxCell id="attrs_Product" connectable="0" parent="cls_Product" style="text;html=1;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=top;fontFamily=Arial;fontSize=10.1;fontColor=#202020;fontStyle=0;strokeColor=none;fillColor=none;spacing=0;" value="&lt;div style=&quot;line-height:116%;white-space:pre;&quot;&gt;- name: String&lt;/div&gt;&lt;div style=&quot;line-height:116%;white-space:pre;&quot;&gt;- unit: UnitType&lt;/div&gt;" vertex="1">
+          <mxGeometry height="27.212598425196852" width="121.88976377952757" x="4.251968503937008" y="20.551181102362207" as="geometry" />
         </mxCell>
-        <mxCell id="cls_ConsumptionEvent" parent="1" style="swimlane;startSize=50;horizontal=1;rounded=0;shadow=0;html=1;container=1;collapsible=0;fillColor=#e1d5e7;swimlaneFillColor=#FFFFFF;strokeColor=#9673a6;strokeWidth=1.7;fontSize=23;fontStyle=1;fontFamily=Arial;align=center;verticalAlign=middle;" value="ConsumptionEvent" vertex="1">
-          <mxGeometry height="200" width="430" x="1600" y="957" as="geometry" />
+        <mxCell id="cls_PurchaseLot" invariant="Several historical accounting periods, exactly one active. A transfer changes the lot periods only, keeping original payer and previous debt. Application scenarios authorize and commit atomically." parent="1" style="rounded=0;html=1;container=1;collapsible=0;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.6;" value="" vertex="1">
+          <mxGeometry height="82.48818897637797" width="147.40157480314963" x="357.1653543307087" y="121.88976377952757" as="geometry" />
         </mxCell>
-        <mxCell id="attrs_ConsumptionEvent" parent="cls_ConsumptionEvent" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=17;fontColor=#202B3B;spacingLeft=13;spacingTop=10;strokeColor=none;fillColor=none;" value="+ id: EventId&amp;lt;br&amp;gt;+ lotId: LotId&amp;lt;br&amp;gt;+ consumerId: UserId&amp;lt;br&amp;gt;+ quantity: Long" vertex="1">
-          <mxGeometry height="148" width="425" y="50" as="geometry" />
+        <mxCell id="name_PurchaseLot" connectable="0" parent="cls_PurchaseLot" style="text;html=1;whiteSpace=nowrap;overflow=visible;align=center;verticalAlign=top;fontFamily=Arial;fontSize=11.05;fontColor=#202020;fontStyle=1;strokeColor=none;fillColor=none;spacing=0;" value="PurchaseLot" vertex="1">
+          <mxGeometry height="14.173228346456694" width="147.40157480314963" as="geometry" />
         </mxCell>
-        <mxCell id="cls_Debt" parent="1" style="swimlane;startSize=50;horizontal=1;rounded=0;shadow=0;html=1;container=1;collapsible=0;fillColor=#e1d5e7;swimlaneFillColor=#FFFFFF;strokeColor=#9673a6;strokeWidth=1.7;fontSize=23;fontStyle=1;fontFamily=Arial;align=center;verticalAlign=middle;" value="«derived» Debt" vertex="1">
-          <mxGeometry height="167" width="425" x="410" y="940.5" as="geometry" />
+        <mxCell id="sep_PurchaseLot_0" connectable="0" parent="cls_PurchaseLot" style="rounded=0;fillColor=#333333;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="0.4251968503937008" width="147.40157480314963" y="18.212598425196852" as="geometry" />
         </mxCell>
-        <mxCell id="attrs_Debt" parent="cls_Debt" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=17;fontColor=#202B3B;spacingLeft=13;spacingTop=10;strokeColor=none;fillColor=none;" value="+ debtorId: UserId&amp;lt;br&amp;gt;+ creditorId: UserId&amp;lt;br&amp;gt;+ amountMinor: Long" vertex="1">
-          <mxGeometry height="115" width="420" y="50" as="geometry" />
+        <mxCell id="sep_PurchaseLot_1" connectable="0" parent="cls_PurchaseLot" style="rounded=0;fillColor=#333333;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="0.4251968503937008" width="147.40157480314963" y="48.25984251968505" as="geometry" />
         </mxCell>
-        <mxCell id="a_user_member" edge="1" parent="1" style="rounded=0;orthogonalLoop=1;jettySize=16;html=1;endArrow=none;startArrow=none;strokeColor=#334155;strokeWidth=2;entryX=0.35;entryY=0;entryDx=0;entryDy=0;entryPerimeter=1;" target="cls_Membership" value="">
-          <mxGeometry relative="1" x="0.0381" as="geometry">
-            <mxPoint x="259.5" y="338" as="sourcePoint" />
+        <mxCell id="attrs_PurchaseLot" connectable="0" parent="cls_PurchaseLot" style="text;html=1;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=top;fontFamily=Arial;fontSize=10.1;fontColor=#202020;fontStyle=0;strokeColor=none;fillColor=none;spacing=0;" value="&lt;div style=&quot;line-height:116%;white-space:pre;&quot;&gt;- payer: User {readOnly}&lt;/div&gt;&lt;div style=&quot;line-height:116%;white-space:pre;&quot;&gt;- initialCostMinor: Integer&lt;/div&gt;" vertex="1">
+          <mxGeometry height="27.212598425196852" width="138.8976377952756" x="4.251968503937008" y="20.551181102362207" as="geometry" />
+        </mxCell>
+        <mxCell id="ops_PurchaseLot" connectable="0" parent="cls_PurchaseLot" style="text;html=1;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=top;fontFamily=Arial;fontSize=10.1;fontColor=#202020;fontStyle=0;strokeColor=none;fillColor=none;spacing=0;" value="&lt;div style=&quot;line-height:116%;white-space:pre;&quot;&gt;+ applyTransfer(t:&lt;/div&gt;&lt;div style=&quot;line-height:116%;white-space:pre;&quot;&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;OwnershipTransfer): Unit&lt;/div&gt;" vertex="1">
+          <mxGeometry height="31.181102362204726" width="138.8976377952756" x="4.251968503937008" y="50.5984251968504" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_LotAccountingPeriod" invariant="USER has owner and mode; GROUP has neither, zero cost and access for all active members. consume manages local stock and saved cost parts, not authorization or persistence. Cumulative floor initially; restored parts first after cancellation; later saved costs never recomputed." parent="1" style="rounded=0;html=1;container=1;collapsible=0;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.6;" value="" vertex="1">
+          <mxGeometry height="105.73228346456693" width="155.90551181102364" x="552.7559055118111" y="121.88976377952757" as="geometry" />
+        </mxCell>
+        <mxCell id="name_LotAccountingPeriod" connectable="0" parent="cls_LotAccountingPeriod" style="text;html=1;whiteSpace=nowrap;overflow=visible;align=center;verticalAlign=top;fontFamily=Arial;fontSize=11.05;fontColor=#202020;fontStyle=1;strokeColor=none;fillColor=none;spacing=0;" value="LotAccountingPeriod" vertex="1">
+          <mxGeometry height="14.173228346456694" width="155.90551181102364" as="geometry" />
+        </mxCell>
+        <mxCell id="sep_LotAccountingPeriod_0" connectable="0" parent="cls_LotAccountingPeriod" style="rounded=0;fillColor=#333333;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="0.4251968503937008" width="155.90551181102364" y="18.212598425196852" as="geometry" />
+        </mxCell>
+        <mxCell id="sep_LotAccountingPeriod_1" connectable="0" parent="cls_LotAccountingPeriod" style="rounded=0;fillColor=#333333;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="0.4251968503937008" width="155.90551181102364" y="59.88188976377953" as="geometry" />
+        </mxCell>
+        <mxCell id="attrs_LotAccountingPeriod" connectable="0" parent="cls_LotAccountingPeriod" style="text;html=1;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=top;fontFamily=Arial;fontSize=10.1;fontColor=#202020;fontStyle=0;strokeColor=none;fillColor=none;spacing=0;" value="&lt;div style=&quot;line-height:116%;white-space:pre;&quot;&gt;- owner: User [0..1]&lt;/div&gt;&lt;div style=&quot;line-height:116%;white-space:pre;&quot;&gt;- mode: SplitMode [0..1]&lt;/div&gt;&lt;div style=&quot;line-height:116%;white-space:pre;&quot;&gt;- /remainingQty: Integer&lt;/div&gt;" vertex="1">
+          <mxGeometry height="38.83464566929134" width="147.40157480314963" x="4.251968503937008" y="20.551181102362207" as="geometry" />
+        </mxCell>
+        <mxCell id="ops_LotAccountingPeriod" connectable="0" parent="cls_LotAccountingPeriod" style="text;html=1;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=top;fontFamily=Arial;fontSize=10.1;fontColor=#202020;fontStyle=0;strokeColor=none;fillColor=none;spacing=0;" value="&lt;div style=&quot;line-height:116%;white-space:pre;&quot;&gt;+ consume(by: User,&lt;/div&gt;&lt;div style=&quot;line-height:116%;white-space:pre;&quot;&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;qty: Integer):&lt;/div&gt;&lt;div style=&quot;line-height:116%;white-space:pre;&quot;&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;ConsumptionEvent&lt;/div&gt;" vertex="1">
+          <mxGeometry height="42.80314960629921" width="147.40157480314963" x="4.251968503937008" y="62.22047244094489" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_ConsumptionEvent" parent="1" responsibility="cancel checks the author and its own state, recording a separate cancellation fact once. Multi-object eligibility, closed transfer period, confirmed settlement and exact restoration are coordinated by the application scenario, without changing later charges." style="rounded=0;html=1;container=1;collapsible=0;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.6;" value="" vertex="1">
+          <mxGeometry height="105.73228346456693" width="155.90551181102364" x="552.7559055118111" y="294.80314960629926" as="geometry" />
+        </mxCell>
+        <mxCell id="name_ConsumptionEvent" connectable="0" parent="cls_ConsumptionEvent" style="text;html=1;whiteSpace=nowrap;overflow=visible;align=center;verticalAlign=top;fontFamily=Arial;fontSize=11.05;fontColor=#202020;fontStyle=1;strokeColor=none;fillColor=none;spacing=0;" value="ConsumptionEvent" vertex="1">
+          <mxGeometry height="14.173228346456694" width="155.90551181102364" as="geometry" />
+        </mxCell>
+        <mxCell id="sep_ConsumptionEvent_0" connectable="0" parent="cls_ConsumptionEvent" style="rounded=0;fillColor=#333333;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="0.4251968503937008" width="155.90551181102364" y="18.212598425196852" as="geometry" />
+        </mxCell>
+        <mxCell id="sep_ConsumptionEvent_1" connectable="0" parent="cls_ConsumptionEvent" style="rounded=0;fillColor=#333333;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="0.4251968503937008" width="155.90551181102364" y="59.88188976377953" as="geometry" />
+        </mxCell>
+        <mxCell id="attrs_ConsumptionEvent" connectable="0" parent="cls_ConsumptionEvent" style="text;html=1;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=top;fontFamily=Arial;fontSize=10.1;fontColor=#202020;fontStyle=0;strokeColor=none;fillColor=none;spacing=0;" value="&lt;div style=&quot;line-height:116%;white-space:pre;&quot;&gt;- consumer: User {readOnly}&lt;/div&gt;&lt;div style=&quot;line-height:116%;white-space:pre;&quot;&gt;- quantity: Integer {readOnly}&lt;/div&gt;&lt;div style=&quot;line-height:116%;white-space:pre;&quot;&gt;- costMinor: Integer {readOnly}&lt;/div&gt;" vertex="1">
+          <mxGeometry height="38.83464566929134" width="147.40157480314963" x="4.251968503937008" y="20.551181102362207" as="geometry" />
+        </mxCell>
+        <mxCell id="ops_ConsumptionEvent" connectable="0" parent="cls_ConsumptionEvent" style="text;html=1;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=top;fontFamily=Arial;fontSize=10.1;fontColor=#202020;fontStyle=0;strokeColor=none;fillColor=none;spacing=0;" value="&lt;div style=&quot;line-height:116%;white-space:pre;&quot;&gt;+ cancel(by: User,&lt;/div&gt;&lt;div style=&quot;line-height:116%;white-space:pre;&quot;&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;reason: String):&lt;/div&gt;&lt;div style=&quot;line-height:116%;white-space:pre;&quot;&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;ConsumptionCancellation&lt;/div&gt;" vertex="1">
+          <mxGeometry height="42.80314960629921" width="147.40157480314963" x="4.251968503937008" y="62.22047244094489" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_BuyoutRequest" invariant="One immutable source accounting period. Seller accepts and completes; buyer marks payment. Whole remainder only; application confirms current owner and quantity, rejects stale terms and atomically creates transfer and next period. Sequential buyouts use different source periods." parent="1" style="rounded=0;html=1;container=1;collapsible=0;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.6;" value="" vertex="1">
+          <mxGeometry height="105.73228346456693" width="158.74015748031496" x="838" y="101.99582677165355" as="geometry" />
+        </mxCell>
+        <mxCell id="name_BuyoutRequest" connectable="0" parent="cls_BuyoutRequest" style="text;html=1;whiteSpace=nowrap;overflow=visible;align=center;verticalAlign=top;fontFamily=Arial;fontSize=11.05;fontColor=#202020;fontStyle=1;strokeColor=none;fillColor=none;spacing=0;" value="BuyoutRequest" vertex="1">
+          <mxGeometry height="14.173228346456694" width="158.74015748031496" as="geometry" />
+        </mxCell>
+        <mxCell id="sep_BuyoutRequest_0" connectable="0" parent="cls_BuyoutRequest" style="rounded=0;fillColor=#333333;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="0.4251968503937008" width="158.74015748031496" y="18.212598425196852" as="geometry" />
+        </mxCell>
+        <mxCell id="sep_BuyoutRequest_1" connectable="0" parent="cls_BuyoutRequest" style="rounded=0;fillColor=#333333;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="0.4251968503937008" width="158.74015748031496" y="59.88188976377953" as="geometry" />
+        </mxCell>
+        <mxCell id="attrs_BuyoutRequest" connectable="0" parent="cls_BuyoutRequest" style="text;html=1;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=top;fontFamily=Arial;fontSize=10.1;fontColor=#202020;fontStyle=0;strokeColor=none;fillColor=none;spacing=0;" value="&lt;div style=&quot;line-height:116%;white-space:pre;&quot;&gt;- buyer: User {readOnly}&lt;/div&gt;&lt;div style=&quot;line-height:116%;white-space:pre;&quot;&gt;- priceMinor: Integer&lt;/div&gt;&lt;div style=&quot;line-height:116%;white-space:pre;&quot;&gt;- state: BuyoutState&lt;/div&gt;" vertex="1">
+          <mxGeometry height="38.83464566929134" width="150.23622047244095" x="4.251968503937008" y="20.551181102362207" as="geometry" />
+        </mxCell>
+        <mxCell id="ops_BuyoutRequest" connectable="0" parent="cls_BuyoutRequest" style="text;html=1;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=top;fontFamily=Arial;fontSize=10.1;fontColor=#202020;fontStyle=0;strokeColor=none;fillColor=none;spacing=0;" value="&lt;div style=&quot;line-height:116%;white-space:pre;&quot;&gt;+ accept(by: User): Unit&lt;/div&gt;&lt;div style=&quot;line-height:116%;white-space:pre;&quot;&gt;+ markPaid(by: User): Unit&lt;/div&gt;&lt;div style=&quot;line-height:116%;white-space:pre;&quot;&gt;+ complete(by: User): Unit&lt;/div&gt;" vertex="1">
+          <mxGeometry height="42.80314960629921" width="150.23622047244095" x="4.251968503937008" y="62.22047244094489" as="geometry" />
+        </mxCell>
+        <mxCell id="cdpvM4o_gVoJcHjh9qWk-1" edge="1" parent="1" source="cls_OwnershipTransfer" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;endArrow=none;endFill=0;strokeWidth=0.6;" target="cls_BuyoutRequest">
+          <mxGeometry relative="1" x="-0.0024" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_OwnershipTransfer" parent="1" responsibility="Immutable completed ownership change linking one old and one new period. A free group transfer can have no buyout request; exclusion/take is not an ownership transfer." style="rounded=0;html=1;container=1;collapsible=0;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.6;" value="" vertex="1">
+          <mxGeometry height="48.472440944881896" width="130.3937007874016" x="578.2677165354331" as="geometry" />
+        </mxCell>
+        <mxCell id="name_OwnershipTransfer" connectable="0" parent="cls_OwnershipTransfer" style="text;html=1;whiteSpace=nowrap;overflow=visible;align=center;verticalAlign=top;fontFamily=Arial;fontSize=11.05;fontColor=#202020;fontStyle=1;strokeColor=none;fillColor=none;spacing=0;" value="OwnershipTransfer" vertex="1">
+          <mxGeometry height="14.173228346456694" width="130.3937007874016" as="geometry" />
+        </mxCell>
+        <mxCell id="sep_OwnershipTransfer_0" connectable="0" parent="cls_OwnershipTransfer" style="rounded=0;fillColor=#333333;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="0.4251968503937008" width="130.3937007874016" y="18.212598425196852" as="geometry" />
+        </mxCell>
+        <mxCell id="attrs_OwnershipTransfer" connectable="0" parent="cls_OwnershipTransfer" style="text;html=1;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=top;fontFamily=Arial;fontSize=10.1;fontColor=#202020;fontStyle=0;strokeColor=none;fillColor=none;spacing=0;" value="&lt;div style=&quot;line-height:116%;white-space:pre;&quot;&gt;- quantity: Integer&lt;/div&gt;&lt;div style=&quot;line-height:116%;white-space:pre;&quot;&gt;- completedAt: DateTime&lt;/div&gt;" vertex="1">
+          <mxGeometry height="27.212598425196852" width="121.88976377952757" x="4.251968503937008" y="20.551181102362207" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Charge" invariant="Period EQUAL or event BY_CONSUMPTION source, never self debt. Outstanding derives from persisted settlements, offsets and cancellation. SettlementAllocation is obligatory Charge plus exactly one confirmed Repayment xor Forgiveness. Detailed mechanisms are not new direct settlement links." parent="1" style="rounded=0;html=1;container=1;collapsible=0;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.6;" value="" vertex="1">
+          <mxGeometry height="71.71653543307086" width="155.90551181102364" x="357.1653543307087" y="342.992125984252" as="geometry" />
+        </mxCell>
+        <mxCell id="name_Charge" connectable="0" parent="cls_Charge" style="text;html=1;whiteSpace=nowrap;overflow=visible;align=center;verticalAlign=top;fontFamily=Arial;fontSize=11.05;fontColor=#202020;fontStyle=1;strokeColor=none;fillColor=none;spacing=0;" value="Charge" vertex="1">
+          <mxGeometry height="14.173228346456694" width="155.90551181102364" as="geometry" />
+        </mxCell>
+        <mxCell id="sep_Charge_0" connectable="0" parent="cls_Charge" style="rounded=0;fillColor=#333333;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="0.4251968503937008" width="155.90551181102364" y="18.212598425196852" as="geometry" />
+        </mxCell>
+        <mxCell id="attrs_Charge" connectable="0" parent="cls_Charge" style="text;html=1;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=top;fontFamily=Arial;fontSize=10.1;fontColor=#202020;fontStyle=0;strokeColor=none;fillColor=none;spacing=0;" value="&lt;div style=&quot;line-height:116%;white-space:pre;&quot;&gt;- debtor: User {readOnly}&lt;/div&gt;&lt;div style=&quot;line-height:116%;white-space:pre;&quot;&gt;- creditor: User {readOnly}&lt;/div&gt;&lt;div style=&quot;line-height:116%;white-space:pre;&quot;&gt;- amountMinor: Integer&lt;/div&gt;&lt;div style=&quot;line-height:116%;white-space:pre;&quot;&gt;- /outstandingMinor: Integer&lt;/div&gt;" vertex="1">
+          <mxGeometry height="50.45669291338582" width="147.40157480314963" x="4.251968503937008" y="20.551181102362207" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Repayment" parent="1" responsibility="Only recipient can confirm; confirmed state is final. Current debt, FIFO and idempotent persistence are application responsibilities. Pending/rejected repayment has no charge allocations." style="rounded=0;html=1;container=1;collapsible=0;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.6;" value="" vertex="1">
+          <mxGeometry height="94.11023622047244" width="158.74015748031496" y="272.12598425196853" as="geometry" />
+        </mxCell>
+        <mxCell id="name_Repayment" connectable="0" parent="cls_Repayment" style="text;html=1;whiteSpace=nowrap;overflow=visible;align=center;verticalAlign=top;fontFamily=Arial;fontSize=11.05;fontColor=#202020;fontStyle=1;strokeColor=none;fillColor=none;spacing=0;" value="Repayment" vertex="1">
+          <mxGeometry height="14.173228346456694" width="158.74015748031496" as="geometry" />
+        </mxCell>
+        <mxCell id="sep_Repayment_0" connectable="0" parent="cls_Repayment" style="rounded=0;fillColor=#333333;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="0.4251968503937008" width="158.74015748031496" y="18.212598425196852" as="geometry" />
+        </mxCell>
+        <mxCell id="sep_Repayment_1" connectable="0" parent="cls_Repayment" style="rounded=0;fillColor=#333333;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="0.4251968503937008" width="158.74015748031496" y="71.50393700787401" as="geometry" />
+        </mxCell>
+        <mxCell id="attrs_Repayment" connectable="0" parent="cls_Repayment" style="text;html=1;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=top;fontFamily=Arial;fontSize=10.1;fontColor=#202020;fontStyle=0;strokeColor=none;fillColor=none;spacing=0;" value="&lt;div style=&quot;line-height:116%;white-space:pre;&quot;&gt;- sender: User {readOnly}&lt;/div&gt;&lt;div style=&quot;line-height:116%;white-space:pre;&quot;&gt;- recipient: User {readOnly}&lt;/div&gt;&lt;div style=&quot;line-height:116%;white-space:pre;&quot;&gt;- amountMinor: Integer&lt;/div&gt;&lt;div style=&quot;line-height:116%;white-space:pre;&quot;&gt;- state: RepaymentState&lt;/div&gt;" vertex="1">
+          <mxGeometry height="50.45669291338582" width="150.23622047244095" x="4.251968503937008" y="20.551181102362207" as="geometry" />
+        </mxCell>
+        <mxCell id="ops_Repayment" connectable="0" parent="cls_Repayment" style="text;html=1;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=top;fontFamily=Arial;fontSize=10.1;fontColor=#202020;fontStyle=0;strokeColor=none;fillColor=none;spacing=0;" value="&lt;div style=&quot;line-height:116%;white-space:pre;&quot;&gt;+ confirm(by: User): Unit&lt;/div&gt;" vertex="1">
+          <mxGeometry height="19.559055118110237" width="150.23622047244095" x="4.251968503937008" y="73.84251968503936" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Forgiveness" parent="1" responsibility="Immutable completed creditor forgiveness, requested or initiated by creditor. At least one Charge is affected through stored FIFO allocations. No financial effect while a request is pending." style="rounded=0;html=1;container=1;collapsible=0;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.6;" value="" vertex="1">
+          <mxGeometry height="71.71653543307086" width="130.3937007874016" x="198.42519685039372" y="345.82677165354335" as="geometry" />
+        </mxCell>
+        <mxCell id="name_Forgiveness" connectable="0" parent="cls_Forgiveness" style="text;html=1;whiteSpace=nowrap;overflow=visible;align=center;verticalAlign=top;fontFamily=Arial;fontSize=11.05;fontColor=#202020;fontStyle=1;strokeColor=none;fillColor=none;spacing=0;" value="Forgiveness" vertex="1">
+          <mxGeometry height="14.173228346456694" width="130.3937007874016" as="geometry" />
+        </mxCell>
+        <mxCell id="sep_Forgiveness_0" connectable="0" parent="cls_Forgiveness" style="rounded=0;fillColor=#333333;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="0.4251968503937008" width="130.3937007874016" y="18.212598425196852" as="geometry" />
+        </mxCell>
+        <mxCell id="attrs_Forgiveness" connectable="0" parent="cls_Forgiveness" style="text;html=1;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=top;fontFamily=Arial;fontSize=10.1;fontColor=#202020;fontStyle=0;strokeColor=none;fillColor=none;spacing=0;" value="&lt;div style=&quot;line-height:116%;white-space:pre;&quot;&gt;- group: Household&lt;/div&gt;&lt;div style=&quot;line-height:116%;white-space:pre;&quot;&gt;- debtor: User&lt;/div&gt;&lt;div style=&quot;line-height:116%;white-space:pre;&quot;&gt;- creditor: User&lt;/div&gt;&lt;div style=&quot;line-height:116%;white-space:pre;&quot;&gt;- amountMinor: Integer&lt;/div&gt;" vertex="1">
+          <mxGeometry height="50.45669291338582" width="121.88976377952757" x="4.251968503937008" y="20.551181102362207" as="geometry" />
+        </mxCell>
+        <mxCell id="user_membership" edge="1" parent="1" source="cls_User" sourceRole="user" style="edgeStyle=none;html=1;rounded=0;startArrow=none;endArrow=none;strokeColor=#444444;strokeWidth=0.6;jumpStyle=arc;jumpSize=5;exitX=1.0;exitY=0.46153846153846156;entryX=0.0;entryY=0.4;exitPerimeter=0;entryPerimeter=0;" target="cls_Membership" targetRole="members">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="a_user_member_src" connectable="0" parent="a_user_member" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontSize=15;fontColor=#123047;labelBackgroundColor=#FFFFFF;" value="1" vertex="1">
-          <mxGeometry relative="1" x="-1" as="geometry">
-            <mxPoint x="-16" y="-14" as="offset" />
+        <mxCell id="user_membership_sourceMultiplicity" connectable="0" parent="user_membership" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=10.1;fontColor=#222222;labelBackgroundColor=#FFFFFF;spacing=0;" value="1" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-11.338582677165356" y="-11.338582677165356" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="a_user_member_dst" connectable="0" parent="a_user_member" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontSize=15;fontColor=#123047;labelBackgroundColor=#FFFFFF;" value="0..*" vertex="1">
-          <mxGeometry relative="1" x="0.9984" as="geometry">
-            <mxPoint x="14" y="-12" as="offset" />
+        <mxCell id="user_membership_targetMultiplicity" connectable="0" parent="user_membership" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=10.1;fontColor=#222222;labelBackgroundColor=#FFFFFF;spacing=0;" value="0..*" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="11.338582677165356" y="-11.338582677165356" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="a_house_member" edge="1" parent="1" source="cls_Household" style="rounded=0;orthogonalLoop=1;jettySize=16;html=1;endArrow=none;startArrow=none;strokeColor=#334155;strokeWidth=2;exitX=0;exitY=0.64;exitDx=0;exitDy=0;exitPerimeter=1;entryX=1;entryY=0.35;entryDx=0;entryDy=0;entryPerimeter=1;" target="cls_Membership" value="">
-          <mxGeometry relative="1" x="0.0142" as="geometry" />
-        </mxCell>
-        <mxCell id="a_house_member_src" connectable="0" parent="a_house_member" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontSize=15;fontColor=#123047;labelBackgroundColor=#FFFFFF;" value="1" vertex="1">
-          <mxGeometry relative="1" x="-1" as="geometry">
-            <mxPoint x="-12" y="-12" as="offset" />
+        <mxCell id="house_membership" edge="1" parent="1" source="cls_Household" sourceRole="group" style="edgeStyle=none;html=1;rounded=0;startArrow=none;endArrow=none;strokeColor=#444444;strokeWidth=0.6;jumpStyle=arc;jumpSize=5;exitX=0.0;exitY=0.5847953216374269;entryX=1.0;entryY=0.4;exitPerimeter=0;entryPerimeter=0;" target="cls_Membership" targetRole="members">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="a_house_member_dst" connectable="0" parent="a_house_member" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontSize=15;fontColor=#123047;labelBackgroundColor=#FFFFFF;" value="0..*" vertex="1">
-          <mxGeometry relative="1" x="1" as="geometry">
-            <mxPoint x="15" y="-12" as="offset" />
+        <mxCell id="house_membership_sourceMultiplicity" connectable="0" parent="house_membership" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=10.1;fontColor=#222222;labelBackgroundColor=#FFFFFF;spacing=0;" value="1" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="11.338582677165356" y="-11.338582677165356" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="a_house_repayment" edge="1" parent="1" source="attrs_Household" style="rounded=0;orthogonalLoop=1;jettySize=16;html=1;endArrow=none;startArrow=none;strokeColor=#334155;strokeWidth=2;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.52;entryY=0;entryDx=0;entryDy=0;entryPerimeter=1;" target="cls_Repayment" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="a_house_repayment_src" connectable="0" parent="a_house_repayment" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontSize=15;fontColor=#123047;labelBackgroundColor=#FFFFFF;" value="1" vertex="1">
-          <mxGeometry relative="1" x="-1" as="geometry">
-            <mxPoint x="-16" y="-14" as="offset" />
+        <mxCell id="house_membership_targetMultiplicity" connectable="0" parent="house_membership" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=10.1;fontColor=#222222;labelBackgroundColor=#FFFFFF;spacing=0;" value="0..*" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-8.503937007874017" y="-11.338582677165356" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="a_house_repayment_dst" connectable="0" parent="a_house_repayment" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontSize=15;fontColor=#123047;labelBackgroundColor=#FFFFFF;" value="0..*" vertex="1">
-          <mxGeometry relative="1" x="0.9955" as="geometry">
-            <mxPoint x="13" y="-12" as="offset" />
+        <mxCell id="house_lot" edge="1" parent="1" source="cls_Household" sourceRole="group" style="edgeStyle=none;html=1;rounded=0;startArrow=none;endArrow=none;strokeColor=#444444;strokeWidth=0.6;jumpStyle=arc;jumpSize=5;exitX=0.49019607843137253;exitY=1.0;entryX=0.7692307692307693;entryY=0.0;exitPerimeter=0;entryPerimeter=0;" target="cls_PurchaseLot" targetRole="lots">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="a_house_lot" edge="1" parent="1" source="cls_Household" style="rounded=0;orthogonalLoop=1;jettySize=16;html=1;endArrow=none;startArrow=none;strokeColor=#334155;strokeWidth=2;exitX=1;exitY=0.58;exitDx=0;exitDy=0;exitPerimeter=1;" target="cls_PurchaseLot" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="a_house_lot_src" connectable="0" parent="a_house_lot" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontSize=15;fontColor=#123047;labelBackgroundColor=#FFFFFF;" value="1" vertex="1">
-          <mxGeometry relative="1" x="-1" as="geometry">
-            <mxPoint x="5" y="-17" as="offset" />
+        <mxCell id="house_lot_sourceMultiplicity" connectable="0" parent="house_lot" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=10.1;fontColor=#222222;labelBackgroundColor=#FFFFFF;spacing=0;" value="1" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-11" y="-27" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="a_house_lot_dst" connectable="0" parent="a_house_lot" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontSize=15;fontColor=#123047;labelBackgroundColor=#FFFFFF;" value="0..*" vertex="1">
-          <mxGeometry relative="1" x="0.997" as="geometry">
-            <mxPoint x="10" y="-12" as="offset" />
+        <mxCell id="house_lot_targetMultiplicity" connectable="0" parent="house_lot" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=10.1;fontColor=#222222;labelBackgroundColor=#FFFFFF;spacing=0;" value="0..*" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="14.173228346456694" y="25.37007874015748" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="a_product_lot" edge="1" parent="1" source="cls_Product" style="rounded=0;orthogonalLoop=1;jettySize=16;html=1;endArrow=none;startArrow=none;strokeColor=#334155;strokeWidth=2;exitX=0.44;exitY=1;exitDx=0;exitDy=0;exitPerimeter=1;entryX=0.6;entryY=0;entryDx=0;entryDy=0;entryPerimeter=1;" target="cls_PurchaseLot" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="a_product_lot_src" connectable="0" parent="a_product_lot" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontSize=15;fontColor=#123047;labelBackgroundColor=#FFFFFF;" value="1" vertex="1">
-          <mxGeometry relative="1" x="-1" as="geometry">
-            <mxPoint x="-20" y="-13" as="offset" />
+        <mxCell id="product_lot" edge="1" parent="1" source="cls_Product" style="edgeStyle=none;html=1;rounded=0;startArrow=none;endArrow=none;strokeColor=#444444;strokeWidth=0.6;jumpStyle=arc;jumpSize=5;exitX=1.0;exitY=0.5263157894736842;entryX=0.0;entryY=0.6529209621993127;exitPerimeter=0;entryPerimeter=0;" target="cls_PurchaseLot">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="342.992125984252" y="206.92913385826773" />
+              <mxPoint x="342.992125984252" y="175.74803149606302" />
+            </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="a_product_lot_dst" connectable="0" parent="a_product_lot" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontSize=15;fontColor=#123047;labelBackgroundColor=#FFFFFF;" value="0..*" vertex="1">
-          <mxGeometry relative="1" x="1" as="geometry">
-            <mxPoint x="17" y="-14" as="offset" />
+        <mxCell id="product_lot_sourceMultiplicity" connectable="0" parent="product_lot" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=10.1;fontColor=#222222;labelBackgroundColor=#FFFFFF;spacing=0;" value="1" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-2.834645669291339" y="26.92913385826772" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="a_lot_split" edge="1" parent="1" source="cls_PurchaseLot" style="rounded=0;orthogonalLoop=1;jettySize=16;html=1;endArrow=none;startArrow=none;strokeColor=#334155;strokeWidth=2;exitX=0.22;exitY=1;exitDx=0;exitDy=0;exitPerimeter=1;entryX=0.432;entryY=0.031;entryDx=0;entryDy=0;entryPerimeter=0;" target="cls_SplitParticipant" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="a_lot_split_src" connectable="0" parent="a_lot_split" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontSize=15;fontColor=#123047;labelBackgroundColor=#FFFFFF;" value="1" vertex="1">
-          <mxGeometry relative="1" x="-1" as="geometry">
-            <mxPoint x="-12" y="-13" as="offset" />
+        <mxCell id="product_lot_targetMultiplicity" connectable="0" parent="product_lot" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=10.1;fontColor=#222222;labelBackgroundColor=#FFFFFF;spacing=0;" value="0..*" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="2.834645669291339" y="-26.92913385826772" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="a_lot_split_dst" connectable="0" parent="a_lot_split" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontSize=15;fontColor=#123047;labelBackgroundColor=#FFFFFF;" value="0..*" vertex="1">
-          <mxGeometry relative="1" x="0.9975" as="geometry">
-            <mxPoint x="12" y="-15" as="offset" />
+        <mxCell id="lot_period" edge="1" parent="1" source="cls_PurchaseLot" style="edgeStyle=none;html=1;rounded=0;startArrow=none;endArrow=none;strokeColor=#444444;strokeWidth=0.6;jumpStyle=arc;jumpSize=5;exitX=1.0;exitY=0.4810996563573883;entryX=0.0;entryY=0.37533512064343166;exitPerimeter=0;entryPerimeter=0;" target="cls_LotAccountingPeriod">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="a_lot_consume" edge="1" parent="1" source="cls_PurchaseLot" style="rounded=0;orthogonalLoop=1;jettySize=16;html=1;endArrow=none;startArrow=none;strokeColor=#334155;strokeWidth=2;exitX=0.83;exitY=1;exitDx=0;exitDy=0;exitPerimeter=1;entryX=0.38;entryY=0;entryDx=0;entryDy=0;entryPerimeter=1;" target="cls_ConsumptionEvent" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="a_lot_consume_src" connectable="0" parent="a_lot_consume" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontSize=15;fontColor=#123047;labelBackgroundColor=#FFFFFF;" value="1" vertex="1">
-          <mxGeometry relative="1" x="-1" as="geometry">
-            <mxPoint x="-11" y="-13" as="offset" />
+        <mxCell id="lot_period_sourceMultiplicity" connectable="0" parent="lot_period" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=10.1;fontColor=#222222;labelBackgroundColor=#FFFFFF;spacing=0;" value="1" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-14.173228346456694" y="-11.338582677165356" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="a_lot_consume_dst" connectable="0" parent="a_lot_consume" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontSize=15;fontColor=#123047;labelBackgroundColor=#FFFFFF;" value="0..*" vertex="1">
-          <mxGeometry relative="1" x="1" as="geometry">
-            <mxPoint x="12" y="-15" as="offset" />
+        <mxCell id="lot_period_targetMultiplicity" connectable="0" parent="lot_period" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=10.1;fontColor=#222222;labelBackgroundColor=#FFFFFF;spacing=0;" value="1..*" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="9.921259842519685" y="-11.338582677165356" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="d_lot_mode" edge="1" parent="1" source="attrs_PurchaseLot" style="rounded=0;html=1;dashed=1;dashPattern=7 5;endArrow=open;endFill=0;startArrow=none;strokeColor=#64748B;strokeWidth=1.8;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.48;entryDx=0;entryDy=0;entryPerimeter=1;" target="enum_SplitMode" value="">
-          <mxGeometry relative="1" x="-0.1167" as="geometry" />
+        <mxCell id="transfer_from" edge="1" parent="1" source="cls_OwnershipTransfer" style="edgeStyle=none;html=1;rounded=0;startArrow=none;endArrow=none;strokeColor=#444444;strokeWidth=0.6;jumpStyle=arc;jumpSize=5;exitX=0.41304347826086957;exitY=1.0;entryX=0.509090909090909;entryY=0.0;exitPerimeter=0;entryPerimeter=0;" target="cls_LotAccountingPeriod" targetRole="fromPeriod">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
         </mxCell>
-        <mxCell id="d_product_unit" edge="1" parent="1" source="cls_Product" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;dashPattern=7 5;endArrow=open;endFill=0;startArrow=none;strokeColor=#64748B;strokeWidth=1.8;exitX=1;exitY=0.55;exitDx=0;exitDy=0;exitPerimeter=1;entryX=0;entryY=0.55;entryDx=0;entryDy=0;entryPerimeter=1;" target="enum_UnitType" value="">
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="transfer_from_sourceMultiplicity" connectable="0" parent="transfer_from" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=10.1;fontColor=#222222;labelBackgroundColor=#FFFFFF;spacing=0;" value="0..1" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-14.173228346456694" y="-22.81889763779528" as="offset" />
+          </mxGeometry>
         </mxCell>
-        <mxCell id="d_debt_repayment" edge="1" parent="1" source="cls_Debt" style="rounded=0;html=1;dashed=1;dashPattern=7 5;endArrow=open;endFill=0;startArrow=none;strokeColor=#64748B;strokeWidth=1.8;exitX=0.75;exitY=0;exitDx=0;exitDy=0;entryX=0.25;entryY=1;entryDx=0;entryDy=0;" target="attrs_Repayment" value="">
-          <mxGeometry relative="1" x="-0.1522" as="geometry" />
+        <mxCell id="transfer_from_targetMultiplicity" connectable="0" parent="transfer_from" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=10.1;fontColor=#222222;labelBackgroundColor=#FFFFFF;spacing=0;" value="1" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-14.173228346456694" y="25.37007874015748" as="offset" />
+          </mxGeometry>
         </mxCell>
-        <mxCell id="d_debt_purchase" edge="1" parent="1" source="cls_Debt" style="rounded=0;html=1;dashed=1;dashPattern=7 5;endArrow=open;endFill=0;startArrow=none;strokeColor=#64748B;strokeWidth=1.8;exitX=1;exitY=0.58;exitDx=0;exitDy=0;exitPerimeter=1;entryX=0;entryY=0.92;entryDx=0;entryDy=0;entryPerimeter=1;" target="cls_PurchaseLot" value="">
-          <mxGeometry relative="1" x="-0.161" as="geometry" />
+        <mxCell id="transfer_from_targetRole" connectable="0" parent="transfer_from" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=10.1;fontColor=#222222;labelBackgroundColor=#FFFFFF;spacing=0;" value="fromPeriod" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-42" y="9" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="transfer_to" edge="1" parent="1" source="cls_OwnershipTransfer" style="edgeStyle=none;html=1;rounded=0;startArrow=none;endArrow=none;strokeColor=#444444;strokeWidth=0.6;jumpStyle=arc;jumpSize=5;exitX=0.8695652173913043;exitY=1.0;entryX=0.8909090909090909;entryY=0.0;exitPerimeter=0;entryPerimeter=0;" target="cls_LotAccountingPeriod" targetRole="toPeriod">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="transfer_to_sourceMultiplicity" connectable="0" parent="transfer_to" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=10.1;fontColor=#222222;labelBackgroundColor=#FFFFFF;spacing=0;" value="0..1" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-14.173228346456694" y="-22.81889763779528" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="transfer_to_targetMultiplicity" connectable="0" parent="transfer_to" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=10.1;fontColor=#222222;labelBackgroundColor=#FFFFFF;spacing=0;" value="1" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-14.173228346456694" y="25.37007874015748" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="transfer_to_targetRole" connectable="0" parent="transfer_to" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=10.1;fontColor=#222222;labelBackgroundColor=#FFFFFF;spacing=0;" value="toPeriod" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-24" y="5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cdpvM4o_gVoJcHjh9qWk-2" connectable="0" parent="transfer_to" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=10.1;fontColor=#222222;labelBackgroundColor=#FFFFFF;spacing=0;" value="0..1" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="30" y="-71" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cdpvM4o_gVoJcHjh9qWk-3" connectable="0" parent="transfer_to" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=10.1;fontColor=#222222;labelBackgroundColor=#FFFFFF;spacing=0;" value="0..1" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="208" y="5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="period_event" edge="1" parent="1" source="cls_LotAccountingPeriod" style="edgeStyle=none;html=1;rounded=0;startArrow=none;endArrow=none;strokeColor=#444444;strokeWidth=0.6;jumpStyle=arc;jumpSize=5;exitX=0.8363636363636363;exitY=1.0;entryX=0.8363636363636363;entryY=0.0;exitPerimeter=0;entryPerimeter=0;" target="cls_ConsumptionEvent">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="period_event_sourceMultiplicity" connectable="0" parent="period_event" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=10.1;fontColor=#222222;labelBackgroundColor=#FFFFFF;spacing=0;" value="1" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="31" y="-97" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="period_event_targetMultiplicity" connectable="0" parent="period_event" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=10.1;fontColor=#222222;labelBackgroundColor=#FFFFFF;spacing=0;" value="0..*" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="14.173228346456694" y="22.251968503936993" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cdpvM4o_gVoJcHjh9qWk-9" connectable="0" parent="period_event" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=10.1;fontColor=#222222;labelBackgroundColor=#FFFFFF;spacing=0;" value="1" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="16.173228346456696" y="-19.68503937007876" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cdpvM4o_gVoJcHjh9qWk-10" connectable="0" parent="period_event" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=10.1;fontColor=#222222;labelBackgroundColor=#FFFFFF;spacing=0;" value="0..*" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="141" y="-124" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="period_charge" edge="1" parent="1" source="cls_LotAccountingPeriod" style="edgeStyle=none;html=1;rounded=0;startArrow=none;endArrow=none;strokeColor=#444444;strokeWidth=0.6;jumpStyle=arc;jumpSize=5;exitX=0.0;exitY=0.482573726541555;entryX=0.8363636363636363;entryY=0.0;exitPerimeter=0;entryPerimeter=0;" target="cls_Charge">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="527.244094488189" y="172.91338582677167" />
+              <mxPoint x="527.244094488189" y="320.3149606299213" />
+              <mxPoint x="487.5590551181103" y="320.3149606299213" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="period_charge_sourceMultiplicity" connectable="0" parent="period_charge" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=10.1;fontColor=#222222;labelBackgroundColor=#FFFFFF;spacing=0;" value="1" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="11.338582677165356" y="-80.78740157480316" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="period_charge_targetMultiplicity" connectable="0" parent="period_charge" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=10.1;fontColor=#222222;labelBackgroundColor=#FFFFFF;spacing=0;" value="0..*" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-25.51181102362205" y="66.61417322834646" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="event_charge" edge="1" parent="1" source="cls_ConsumptionEvent" sourceRole="event" style="edgeStyle=none;html=1;rounded=0;startArrow=none;endArrow=none;strokeColor=#444444;strokeWidth=0.6;jumpStyle=arc;jumpSize=5;exitX=0.0;exitY=0.5898123324396783;entryX=1.0;entryY=0.19762845849802374;exitPerimeter=0;entryPerimeter=0;" target="cls_Charge" targetRole="charges">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="event_charge_sourceMultiplicity" connectable="0" parent="event_charge" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=10.1;fontColor=#222222;labelBackgroundColor=#FFFFFF;spacing=0;" value="0..1" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="5.669291338582678" y="-11.338582677165356" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="event_charge_targetMultiplicity" connectable="0" parent="event_charge" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=10.1;fontColor=#222222;labelBackgroundColor=#FFFFFF;spacing=0;" value="0..*" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-8.503937007874017" y="17.007874015748033" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="repayment_charge" derivation="An end is related iff a stored SettlementAllocation links the source and Charge. Pending or rejected Repayment has none; FIFO and amounts remain in architecture." edge="1" isDerived="true" parent="1" source="cls_Repayment" sourceMechanism="SettlementAllocation" sourceRole="/repayments" style="edgeStyle=none;html=1;rounded=0;startArrow=none;endArrow=none;strokeColor=#444444;strokeWidth=0.6;jumpStyle=arc;jumpSize=5;exitX=1.0;exitY=0.27108433734939763;entryX=0.45454545454545453;entryY=0.0;exitPerimeter=0;entryPerimeter=0;" target="cls_Charge" targetRole="/charges">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="428.0314960629922" y="297.6377952755906" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="repayment_charge_sourceMultiplicity" connectable="0" parent="repayment_charge" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=10.1;fontColor=#222222;labelBackgroundColor=#FFFFFF;spacing=0;" value="0..*" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-143.14960629921262" y="-11.338582677165356" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="repayment_charge_targetMultiplicity" connectable="0" parent="repayment_charge" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=10.1;fontColor=#222222;labelBackgroundColor=#FFFFFF;spacing=0;" value="0..*" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="126.14173228346458" y="34.01574803149607" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="forgiveness_charge" derivation="Completed forgiveness has at least one charge allocation. This is a derived projection, not a replacement for SettlementAllocation or FIFO." edge="1" isDerived="true" parent="1" source="cls_Forgiveness" sourceMechanism="SettlementAllocation" style="edgeStyle=none;html=1;rounded=0;startArrow=none;endArrow=none;strokeColor=#444444;strokeWidth=0.6;jumpStyle=arc;jumpSize=5;exitX=0.5217391304347826;exitY=1.0000000000000007;entryX=0.43636363636363634;entryY=1.0000000000000007;exitPerimeter=0;entryPerimeter=0;" target="cls_Charge" targetRole="/charges">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="266.45669291338584" y="436.5354330708662" />
+              <mxPoint x="425.19685039370086" y="436.5354330708662" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="forgiveness_charge_sourceMultiplicity" connectable="0" parent="forgiveness_charge" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=10.1;fontColor=#222222;labelBackgroundColor=#FFFFFF;spacing=0;" value="0..*" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-66.61417322834646" y="-8.503937007874017" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="forgiveness_charge_targetMultiplicity" connectable="0" parent="forgiveness_charge" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=10.1;fontColor=#222222;labelBackgroundColor=#FFFFFF;spacing=0;" value="1..*" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="92.12598425196852" y="-8.503937007874017" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cdpvM4o_gVoJcHjh9qWk-5" edge="1" parent="1" source="cls_LotAccountingPeriod" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.002;entryY=0.452;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;strokeWidth=0.6;endArrow=none;endFill=0;" target="cls_BuyoutRequest">
+          <mxGeometry relative="1" x="-0.0042" as="geometry">
+            <Array as="points">
+              <mxPoint x="808" y="174.8" />
+              <mxPoint x="808" y="149.8" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cdpvM4o_gVoJcHjh9qWk-11" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;font style=&quot;font-size: 10px;&quot;&gt;soucePeriod&lt;/font&gt;" vertex="1">
+          <mxGeometry height="14.17" width="60" x="734" y="156.4" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
