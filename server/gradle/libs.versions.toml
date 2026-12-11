@@ -1,0 +1,25 @@
+[versions]
+kotlin = "2.3.20"
+ktor = "3.3.2"
+exposed = "0.61.0"
+flyway = "11.14.1"
+junit = "5.13.4"
+
+[plugins]
+kotlin = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+
+[libraries]
+ktor-netty = { module = "io.ktor:ktor-server-netty", version.ref = "ktor" }
+ktor-auth-jwt = { module = "io.ktor:ktor-server-auth-jwt", version.ref = "ktor" }
+ktor-status-pages = { module = "io.ktor:ktor-server-status-pages", version.ref = "ktor" }
+ktor-tests = { module = "io.ktor:ktor-server-test-host", version.ref = "ktor" }
+serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version = "1.9.0" }
+exposed-jdbc = { module = "org.jetbrains.exposed:exposed-jdbc", version.ref = "exposed" }
+hikari = { module = "com.zaxxer:HikariCP", version = "6.3.3" }
+postgresql = { module = "org.postgresql:postgresql", version = "42.7.8" }
+flyway-postgres = { module = "org.flywaydb:flyway-database-postgresql", version.ref = "flyway" }
+argon = { module = "org.bouncycastle:bcprov-jdk18on", version = "1.82" }
+mail = { module = "org.eclipse.angus:jakarta.mail", version = "2.0.4" }
+logback = { module = "ch.qos.logback:logback-classic", version = "1.5.20" }
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit" }
+junit-launcher = { module = "org.junit.platform:junit-platform-launcher", version = "1.13.4" }
