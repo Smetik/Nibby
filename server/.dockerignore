@@ -1,0 +1,11 @@
+.gradle
+.gradle-home
+.kotlin
+build
+.local
+.idea
+*.iml
+.DS_Store
+.git
+.env
+.env.*
