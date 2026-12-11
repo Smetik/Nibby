@@ -1,0 +1,33 @@
+stages:
+  - test
+
+server-tests:
+  stage: test
+  image: eclipse-temurin:21-jdk
+  services:
+    - name: postgres:16
+      alias: postgres
+  variables:
+    POSTGRES_DB: nibby
+    POSTGRES_USER: postgres
+    POSTGRES_PASSWORD: "$NIBBY_CI_POSTGRES_PASSWORD"
+    TEST_DATABASE_URL: jdbc:postgresql://postgres:5432/nibby
+    TEST_DATABASE_USER: nibby
+    GRADLE_USER_HOME: "$CI_PROJECT_DIR/server/.gradle-home"
+  before_script:
+    - test -n "$NIBBY_CI_POSTGRES_PASSWORD"
+    - apt-get update -qq
+    - apt-get install -y --no-install-recommends postgresql-client
+    - for attempt in $(seq 1 30); do pg_isready -h postgres -U postgres -d nibby && break; sleep 1; done
+    - export DATABASE_PASSWORD="$(od -An -N24 -tx1 /dev/urandom | tr -d ' \n')"
+    - export TEST_DATABASE_PASSWORD="$DATABASE_PASSWORD"
+    - PGPASSWORD="$POSTGRES_PASSWORD" psql -v ON_ERROR_STOP=1 -h postgres -U postgres -d nibby -f server/docker/init.sql
+  script:
+    - cd server
+    - ./gradlew --no-daemon test installDist
+  artifacts:
+    when: always
+    reports:
+      junit: server/build/test-results/test/TEST-*.xml
+    paths:
+      - server/build/reports/tests/test/
