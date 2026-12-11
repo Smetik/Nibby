@@ -1,0 +1,1573 @@
+{
+  "info": {
+    "name": "Nibby REST API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Запускайте по порядку."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8080/api/v1"
+    },
+    {
+      "key": "missingId",
+      "value": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "key": "password",
+      "value": "Demo-nibby-{{$guid}}"
+    }
+  ],
+  "item": [
+    {
+      "name": "Основной сценарий",
+      "description": "Вход через регистрацию, группа, покупка, FIFO-возврат, история и каталог.",
+      "item": [
+        {
+          "name": "Зарегистрировать владельца",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"nibby-{{$guid}}@example.org\", \"displayName\": \"Анна\", \"password\": \"{{password}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.expect([201]).to.include(pm.response.code));",
+                  "pm.collectionVariables.set(\"ownerToken\", pm.response.json().accessToken);",
+                  "pm.collectionVariables.set(\"ownerId\", pm.response.json().user.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Зарегистрировать участника",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"nibby-{{$guid}}@example.org\", \"displayName\": \"Борис\", \"password\": \"{{password}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.expect([201]).to.include(pm.response.code));",
+                  "pm.collectionVariables.set(\"memberToken\", pm.response.json().accessToken);",
+                  "pm.collectionVariables.set(\"memberId\", pm.response.json().user.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Профиль владельца",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ownerToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.expect([200]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Создать группу",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ownerToken}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/groups",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Практики 10 и 11\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.expect([201]).to.include(pm.response.code));",
+                  "pm.collectionVariables.set(\"groupId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Получить код приглашения",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ownerToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/groups/{{groupId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "pm.collectionVariables.set(\"invitation\", pm.response.json().invitationCode);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Вступить в группу",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memberToken}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/groups/join",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"code\": \"{{invitation}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.expect([201]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ввести покупку вручную",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ownerToken}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/groups/{{groupId}}/purchases",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Йогурт\", \"unit\": \"PCS\", \"quantity\": 3, \"totalCostMinor\": 100, \"purchaseDate\": \"2026-11-30\", \"payerUserId\": \"{{ownerId}}\", \"mode\": \"BY_CONSUMPTION\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.expect([201]).to.include(pm.response.code));",
+                  "pm.collectionVariables.set(\"lotId\", pm.response.json().id);",
+                  "pm.collectionVariables.set(\"periodId\", pm.response.json().currentPeriod.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Списать одну единицу",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memberToken}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/groups/{{groupId}}/purchases/{{lotId}}/consumptions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"periodId\": \"{{periodId}}\", \"quantity\": 1}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.expect([201]).to.include(pm.response.code));",
+                  "pm.collectionVariables.set(\"consumptionId\", pm.response.json().consumption.id);",
+                  "pm.test(\"Стоимость 33, остаток 2\", () => { const data=pm.response.json(); pm.expect(data.consumption.costMinor).to.equal(33); pm.expect(data.period.remainingQuantity).to.equal(2); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Вернуть 33 копейки",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memberToken}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/groups/{{groupId}}/debt-operations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"kind\": \"REPAYMENT\", \"debtorUserId\": \"{{memberId}}\", \"creditorUserId\": \"{{ownerId}}\", \"amountMinor\": 33}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.expect([201]).to.include(pm.response.code));",
+                  "pm.collectionVariables.set(\"debtId\", pm.response.json().operation.id);",
+                  "pm.test(\"До подтверждения долг сохраняется\", () => pm.expect(pm.response.json().balance.amountMinor).to.equal(33));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Подтвердить возврат",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ownerToken}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/groups/{{groupId}}/debt-operations/{{debtId}}/decision",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"decision\": \"CONFIRM\", \"expectedVersion\": 1}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "pm.test(\"Подтверждённое погашение\", () => { const data=pm.response.json(); pm.expect(data.operation.state).to.equal(\"CONFIRMED\"); pm.expect(data.balance.amountMinor).to.equal(0); pm.expect(data.allocations[0].amountMinor).to.equal(33); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Нельзя отменить погашенное списание",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memberToken}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/groups/{{groupId}}/consumptions/{{consumptionId}}/cancellation",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reason\": \"Ошибка\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.expect([409]).to.include(pm.response.code));",
+                  "pm.test(\"CANCELLATION_FORBIDDEN\", () => {",
+                  "  const error = pm.response.json();",
+                  "  pm.expect(error.code).to.equal(\"CANCELLATION_FORBIDDEN\");",
+                  "  pm.expect(error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(error.traceId).to.match(/^[0-9a-f-]{36}$/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Посмотреть историю партии",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ownerToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/groups/{{groupId}}/history?lotId={{lotId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "pm.test(\"Покупка и списание в истории\", () => pm.expect(pm.response.json().items.map(i => i.kind)).to.include.members([\"CREATE_PURCHASE\",\"RECORD_CONSUMPTION\"]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Проверить каталог и ручной ввод",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ownerToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/catalog/products/3017620422003"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200/404/503/504\", () => pm.expect([200, 404, 503, 504]).to.include(pm.response.code));",
+                  "pm.test(\"Контракт ответа каталога\", () => { const data=pm.response.json(); if (pm.response.code===200) { pm.expect(data.source).to.equal(\"OPEN_FOOD_FACTS\"); pm.expect(data.name).to.be.a(\"string\").and.not.empty; } else { pm.expect(data.code).to.equal({404:\"CATALOG_NOT_FOUND\",503:\"UPSTREAM_UNAVAILABLE\",504:\"UPSTREAM_TIMEOUT\"}[pm.response.code]); } });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Негативные проверки всех операций",
+      "description": "Без JWT у защищённых операций и неверное тело у открытых. Весь набор запускается на тестовой базе.",
+      "item": [
+        {
+          "name": "POST /auth/register — неизвестные поля",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"unexpected\": true}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 422\", () => pm.expect([422]).to.include(pm.response.code));",
+                  "pm.test(\"VALIDATION_ERROR\", () => {",
+                  "  const error = pm.response.json();",
+                  "  pm.expect(error.code).to.equal(\"VALIDATION_ERROR\");",
+                  "  pm.expect(error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(error.traceId).to.match(/^[0-9a-f-]{36}$/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /auth/login — неизвестные поля",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"unexpected\": true}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 422\", () => pm.expect([422]).to.include(pm.response.code));",
+                  "pm.test(\"VALIDATION_ERROR\", () => {",
+                  "  const error = pm.response.json();",
+                  "  pm.expect(error.code).to.equal(\"VALIDATION_ERROR\");",
+                  "  pm.expect(error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(error.traceId).to.match(/^[0-9a-f-]{36}$/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /auth/refresh — неизвестные поля",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/refresh",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"unexpected\": true}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 422\", () => pm.expect([422]).to.include(pm.response.code));",
+                  "pm.test(\"VALIDATION_ERROR\", () => {",
+                  "  const error = pm.response.json();",
+                  "  pm.expect(error.code).to.equal(\"VALIDATION_ERROR\");",
+                  "  pm.expect(error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(error.traceId).to.match(/^[0-9a-f-]{36}$/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /auth/logout — без JWT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/logout"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test(\"UNAUTHENTICATED\", () => {",
+                  "  const error = pm.response.json();",
+                  "  pm.expect(error.code).to.equal(\"UNAUTHENTICATED\");",
+                  "  pm.expect(error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(error.traceId).to.match(/^[0-9a-f-]{36}$/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /auth/password-reset-requests — неизвестные поля",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/password-reset-requests",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"unexpected\": true}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 422\", () => pm.expect([422]).to.include(pm.response.code));",
+                  "pm.test(\"VALIDATION_ERROR\", () => {",
+                  "  const error = pm.response.json();",
+                  "  pm.expect(error.code).to.equal(\"VALIDATION_ERROR\");",
+                  "  pm.expect(error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(error.traceId).to.match(/^[0-9a-f-]{36}$/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /auth/password-resets — неизвестные поля",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/password-resets",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"unexpected\": true}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 422\", () => pm.expect([422]).to.include(pm.response.code));",
+                  "pm.test(\"VALIDATION_ERROR\", () => {",
+                  "  const error = pm.response.json();",
+                  "  pm.expect(error.code).to.equal(\"VALIDATION_ERROR\");",
+                  "  pm.expect(error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(error.traceId).to.match(/^[0-9a-f-]{36}$/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /me — без JWT",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test(\"UNAUTHENTICATED\", () => {",
+                  "  const error = pm.response.json();",
+                  "  pm.expect(error.code).to.equal(\"UNAUTHENTICATED\");",
+                  "  pm.expect(error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(error.traceId).to.match(/^[0-9a-f-]{36}$/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /groups — без JWT",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/groups"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test(\"UNAUTHENTICATED\", () => {",
+                  "  const error = pm.response.json();",
+                  "  pm.expect(error.code).to.equal(\"UNAUTHENTICATED\");",
+                  "  pm.expect(error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(error.traceId).to.match(/^[0-9a-f-]{36}$/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /groups — без JWT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{baseUrl}}/groups"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test(\"UNAUTHENTICATED\", () => {",
+                  "  const error = pm.response.json();",
+                  "  pm.expect(error.code).to.equal(\"UNAUTHENTICATED\");",
+                  "  pm.expect(error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(error.traceId).to.match(/^[0-9a-f-]{36}$/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /groups/join — без JWT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{baseUrl}}/groups/join"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test(\"UNAUTHENTICATED\", () => {",
+                  "  const error = pm.response.json();",
+                  "  pm.expect(error.code).to.equal(\"UNAUTHENTICATED\");",
+                  "  pm.expect(error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(error.traceId).to.match(/^[0-9a-f-]{36}$/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /groups/{{missingId}} — без JWT",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/groups/{{missingId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test(\"UNAUTHENTICATED\", () => {",
+                  "  const error = pm.response.json();",
+                  "  pm.expect(error.code).to.equal(\"UNAUTHENTICATED\");",
+                  "  pm.expect(error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(error.traceId).to.match(/^[0-9a-f-]{36}$/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE /groups/{{missingId}} — без JWT",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{baseUrl}}/groups/{{missingId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test(\"UNAUTHENTICATED\", () => {",
+                  "  const error = pm.response.json();",
+                  "  pm.expect(error.code).to.equal(\"UNAUTHENTICATED\");",
+                  "  pm.expect(error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(error.traceId).to.match(/^[0-9a-f-]{36}$/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /groups/{{missingId}}/members — без JWT",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/groups/{{missingId}}/members"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test(\"UNAUTHENTICATED\", () => {",
+                  "  const error = pm.response.json();",
+                  "  pm.expect(error.code).to.equal(\"UNAUTHENTICATED\");",
+                  "  pm.expect(error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(error.traceId).to.match(/^[0-9a-f-]{36}$/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /groups/{{missingId}}/invitation/rotate — без JWT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{baseUrl}}/groups/{{missingId}}/invitation/rotate"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test(\"UNAUTHENTICATED\", () => {",
+                  "  const error = pm.response.json();",
+                  "  pm.expect(error.code).to.equal(\"UNAUTHENTICATED\");",
+                  "  pm.expect(error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(error.traceId).to.match(/^[0-9a-f-]{36}$/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /groups/{{missingId}}/admin-transfer — без JWT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{baseUrl}}/groups/{{missingId}}/admin-transfer"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test(\"UNAUTHENTICATED\", () => {",
+                  "  const error = pm.response.json();",
+                  "  pm.expect(error.code).to.equal(\"UNAUTHENTICATED\");",
+                  "  pm.expect(error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(error.traceId).to.match(/^[0-9a-f-]{36}$/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /groups/{{missingId}}/exit-conditions — без JWT",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/groups/{{missingId}}/exit-conditions"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test(\"UNAUTHENTICATED\", () => {",
+                  "  const error = pm.response.json();",
+                  "  pm.expect(error.code).to.equal(\"UNAUTHENTICATED\");",
+                  "  pm.expect(error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(error.traceId).to.match(/^[0-9a-f-]{36}$/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /groups/{{missingId}}/leave — без JWT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{baseUrl}}/groups/{{missingId}}/leave"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test(\"UNAUTHENTICATED\", () => {",
+                  "  const error = pm.response.json();",
+                  "  pm.expect(error.code).to.equal(\"UNAUTHENTICATED\");",
+                  "  pm.expect(error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(error.traceId).to.match(/^[0-9a-f-]{36}$/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE /groups/{{missingId}}/members/{{missingId}} — без JWT",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{baseUrl}}/groups/{{missingId}}/members/{{missingId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test(\"UNAUTHENTICATED\", () => {",
+                  "  const error = pm.response.json();",
+                  "  pm.expect(error.code).to.equal(\"UNAUTHENTICATED\");",
+                  "  pm.expect(error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(error.traceId).to.match(/^[0-9a-f-]{36}$/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /catalog/products/12345678 — без JWT",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/catalog/products/12345678"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test(\"UNAUTHENTICATED\", () => {",
+                  "  const error = pm.response.json();",
+                  "  pm.expect(error.code).to.equal(\"UNAUTHENTICATED\");",
+                  "  pm.expect(error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(error.traceId).to.match(/^[0-9a-f-]{36}$/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /groups/{{missingId}}/purchases — без JWT",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/groups/{{missingId}}/purchases"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test(\"UNAUTHENTICATED\", () => {",
+                  "  const error = pm.response.json();",
+                  "  pm.expect(error.code).to.equal(\"UNAUTHENTICATED\");",
+                  "  pm.expect(error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(error.traceId).to.match(/^[0-9a-f-]{36}$/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /groups/{{missingId}}/purchases — без JWT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{baseUrl}}/groups/{{missingId}}/purchases"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test(\"UNAUTHENTICATED\", () => {",
+                  "  const error = pm.response.json();",
+                  "  pm.expect(error.code).to.equal(\"UNAUTHENTICATED\");",
+                  "  pm.expect(error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(error.traceId).to.match(/^[0-9a-f-]{36}$/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /groups/{{missingId}}/purchases/{{missingId}} — без JWT",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/groups/{{missingId}}/purchases/{{missingId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test(\"UNAUTHENTICATED\", () => {",
+                  "  const error = pm.response.json();",
+                  "  pm.expect(error.code).to.equal(\"UNAUTHENTICATED\");",
+                  "  pm.expect(error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(error.traceId).to.match(/^[0-9a-f-]{36}$/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH /groups/{{missingId}}/purchases/{{missingId}} — без JWT",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{baseUrl}}/groups/{{missingId}}/purchases/{{missingId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test(\"UNAUTHENTICATED\", () => {",
+                  "  const error = pm.response.json();",
+                  "  pm.expect(error.code).to.equal(\"UNAUTHENTICATED\");",
+                  "  pm.expect(error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(error.traceId).to.match(/^[0-9a-f-]{36}$/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE /groups/{{missingId}}/purchases/{{missingId}} — без JWT",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{baseUrl}}/groups/{{missingId}}/purchases/{{missingId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test(\"UNAUTHENTICATED\", () => {",
+                  "  const error = pm.response.json();",
+                  "  pm.expect(error.code).to.equal(\"UNAUTHENTICATED\");",
+                  "  pm.expect(error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(error.traceId).to.match(/^[0-9a-f-]{36}$/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /groups/{{missingId}}/purchases/{{missingId}}/consumptions — без JWT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{baseUrl}}/groups/{{missingId}}/purchases/{{missingId}}/consumptions"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test(\"UNAUTHENTICATED\", () => {",
+                  "  const error = pm.response.json();",
+                  "  pm.expect(error.code).to.equal(\"UNAUTHENTICATED\");",
+                  "  pm.expect(error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(error.traceId).to.match(/^[0-9a-f-]{36}$/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /groups/{{missingId}}/consumptions/{{missingId}}/cancellation — без JWT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{baseUrl}}/groups/{{missingId}}/consumptions/{{missingId}}/cancellation"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test(\"UNAUTHENTICATED\", () => {",
+                  "  const error = pm.response.json();",
+                  "  pm.expect(error.code).to.equal(\"UNAUTHENTICATED\");",
+                  "  pm.expect(error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(error.traceId).to.match(/^[0-9a-f-]{36}$/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /groups/{{missingId}}/purchases/{{missingId}}/dispositions — без JWT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{baseUrl}}/groups/{{missingId}}/purchases/{{missingId}}/dispositions"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test(\"UNAUTHENTICATED\", () => {",
+                  "  const error = pm.response.json();",
+                  "  pm.expect(error.code).to.equal(\"UNAUTHENTICATED\");",
+                  "  pm.expect(error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(error.traceId).to.match(/^[0-9a-f-]{36}$/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /groups/{{missingId}}/debts — без JWT",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/groups/{{missingId}}/debts"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test(\"UNAUTHENTICATED\", () => {",
+                  "  const error = pm.response.json();",
+                  "  pm.expect(error.code).to.equal(\"UNAUTHENTICATED\");",
+                  "  pm.expect(error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(error.traceId).to.match(/^[0-9a-f-]{36}$/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /groups/{{missingId}}/debts/{{missingId}} — без JWT",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/groups/{{missingId}}/debts/{{missingId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test(\"UNAUTHENTICATED\", () => {",
+                  "  const error = pm.response.json();",
+                  "  pm.expect(error.code).to.equal(\"UNAUTHENTICATED\");",
+                  "  pm.expect(error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(error.traceId).to.match(/^[0-9a-f-]{36}$/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /groups/{{missingId}}/history — без JWT",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/groups/{{missingId}}/history"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test(\"UNAUTHENTICATED\", () => {",
+                  "  const error = pm.response.json();",
+                  "  pm.expect(error.code).to.equal(\"UNAUTHENTICATED\");",
+                  "  pm.expect(error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(error.traceId).to.match(/^[0-9a-f-]{36}$/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /groups/{{missingId}}/purchases/{{missingId}}/buyouts — без JWT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{baseUrl}}/groups/{{missingId}}/purchases/{{missingId}}/buyouts"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test(\"UNAUTHENTICATED\", () => {",
+                  "  const error = pm.response.json();",
+                  "  pm.expect(error.code).to.equal(\"UNAUTHENTICATED\");",
+                  "  pm.expect(error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(error.traceId).to.match(/^[0-9a-f-]{36}$/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /groups/{{missingId}}/buyouts — без JWT",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/groups/{{missingId}}/buyouts"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test(\"UNAUTHENTICATED\", () => {",
+                  "  const error = pm.response.json();",
+                  "  pm.expect(error.code).to.equal(\"UNAUTHENTICATED\");",
+                  "  pm.expect(error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(error.traceId).to.match(/^[0-9a-f-]{36}$/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /groups/{{missingId}}/buyouts/{{missingId}} — без JWT",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/groups/{{missingId}}/buyouts/{{missingId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test(\"UNAUTHENTICATED\", () => {",
+                  "  const error = pm.response.json();",
+                  "  pm.expect(error.code).to.equal(\"UNAUTHENTICATED\");",
+                  "  pm.expect(error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(error.traceId).to.match(/^[0-9a-f-]{36}$/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /groups/{{missingId}}/debt-operations — без JWT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{baseUrl}}/groups/{{missingId}}/debt-operations"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test(\"UNAUTHENTICATED\", () => {",
+                  "  const error = pm.response.json();",
+                  "  pm.expect(error.code).to.equal(\"UNAUTHENTICATED\");",
+                  "  pm.expect(error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(error.traceId).to.match(/^[0-9a-f-]{36}$/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /groups/{{missingId}}/debt-operations — без JWT",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/groups/{{missingId}}/debt-operations"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test(\"UNAUTHENTICATED\", () => {",
+                  "  const error = pm.response.json();",
+                  "  pm.expect(error.code).to.equal(\"UNAUTHENTICATED\");",
+                  "  pm.expect(error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(error.traceId).to.match(/^[0-9a-f-]{36}$/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /groups/{{missingId}}/debt-operations/{{missingId}} — без JWT",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/groups/{{missingId}}/debt-operations/{{missingId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test(\"UNAUTHENTICATED\", () => {",
+                  "  const error = pm.response.json();",
+                  "  pm.expect(error.code).to.equal(\"UNAUTHENTICATED\");",
+                  "  pm.expect(error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(error.traceId).to.match(/^[0-9a-f-]{36}$/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /groups/{{missingId}}/debt-operations/{{missingId}}/decision — без JWT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{baseUrl}}/groups/{{missingId}}/debt-operations/{{missingId}}/decision"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test(\"UNAUTHENTICATED\", () => {",
+                  "  const error = pm.response.json();",
+                  "  pm.expect(error.code).to.equal(\"UNAUTHENTICATED\");",
+                  "  pm.expect(error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(error.traceId).to.match(/^[0-9a-f-]{36}$/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /groups/{{missingId}}/buyouts/{{missingId}}/actions — без JWT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{baseUrl}}/groups/{{missingId}}/buyouts/{{missingId}}/actions"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test(\"UNAUTHENTICATED\", () => {",
+                  "  const error = pm.response.json();",
+                  "  pm.expect(error.code).to.equal(\"UNAUTHENTICATED\");",
+                  "  pm.expect(error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(error.traceId).to.match(/^[0-9a-f-]{36}$/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
