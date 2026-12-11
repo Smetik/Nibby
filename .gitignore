@@ -1,1 +1,15 @@
 .DS_Store
+.idea/
+*.iml
+.vscode/
+.gradle/
+.gradle-home/
+.kotlin/
+build/
+.local/
+.env
+.env.*
+!.env.example
+*.log
+~$*.docx
+*.drawio.bkp
