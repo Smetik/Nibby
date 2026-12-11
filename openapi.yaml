@@ -1,0 +1,2595 @@
+openapi: 3.0.3
+
+info:
+  title: Nibby REST API
+  version: 1.0.0
+  description: Совместный учёт продуктов, покупок и долгов. Денежные суммы — в копейках.
+
+servers:
+  - url: http://127.0.0.1:8080
+    description: Локальный сервер для разработки и проверок.
+
+security:
+  - {bearerAuth: []}
+
+paths:
+  /api/v1/auth/register:
+    post:
+      summary: Регистрирует пользователя и выдаёт токены.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/RegisterRequest'}
+      responses:
+        '201':
+          description: Создано.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/TokenPair'}
+        '400': {$ref: '#/components/responses/Error400'}
+        '409':
+          description: Почта уже зарегистрирована (EMAIL_EXISTS).
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '413': {$ref: '#/components/responses/Error413'}
+        '415': {$ref: '#/components/responses/Error415'}
+        '422': {$ref: '#/components/responses/Error422'}
+        '429': {$ref: '#/components/responses/Error429'}
+        '500': {$ref: '#/components/responses/Error500'}
+
+  /api/v1/auth/login:
+    post:
+      summary: Вход по почте и паролю.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/LoginRequest'}
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/TokenPair'}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401':
+          description: Неверная почта или пароль (INVALID_CREDENTIALS).
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '413': {$ref: '#/components/responses/Error413'}
+        '415': {$ref: '#/components/responses/Error415'}
+        '422': {$ref: '#/components/responses/Error422'}
+        '429': {$ref: '#/components/responses/Error429'}
+        '500': {$ref: '#/components/responses/Error500'}
+
+  /api/v1/auth/refresh:
+    post:
+      summary: Обновить JWT
+      description: >-
+        По действующему, неотозванному refresh-токену выдаётся новый access-токен и тот же
+        refresh-токен.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/RefreshRequest'}
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/TokenPair'}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401':
+          description: Недействительный refresh-токен (INVALID_REFRESH_TOKEN).
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '413': {$ref: '#/components/responses/Error413'}
+        '415': {$ref: '#/components/responses/Error415'}
+        '422': {$ref: '#/components/responses/Error422'}
+        '429': {$ref: '#/components/responses/Error429'}
+        '500': {$ref: '#/components/responses/Error500'}
+
+  /api/v1/auth/logout:
+    post:
+      summary: Выйти из учётной записи
+      description: >-
+        Отзывает текущую сессию. Её access- и refresh-токены больше не принимаются; повтор с
+        отозванным JWT возвращает 401.
+      responses:
+        '204':
+          description: Операция выполнена.
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '422': {$ref: '#/components/responses/Error422'}
+        '429': {$ref: '#/components/responses/Error429'}
+        '500': {$ref: '#/components/responses/Error500'}
+
+  /api/v1/auth/password-reset-requests:
+    post:
+      summary: Запросить восстановление пароля
+      description: >-
+        Инструкция отправляется по электронной почте. Для зарегистрированного и неизвестного адреса
+        ответ одинаков; токен восстановления в API не возвращается. Частота запросов ограничена.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PasswordResetRequest'}
+      responses:
+        '202':
+          description: Запрос принят.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Accepted'}
+        '400': {$ref: '#/components/responses/Error400'}
+        '413': {$ref: '#/components/responses/Error413'}
+        '415': {$ref: '#/components/responses/Error415'}
+        '422': {$ref: '#/components/responses/Error422'}
+        '429': {$ref: '#/components/responses/Error429'}
+        '500': {$ref: '#/components/responses/Error500'}
+
+  /api/v1/auth/password-resets:
+    post:
+      summary: Установить новый пароль
+      description: >-
+        Устанавливает пароль по действующему одноразовому токену из письма и отзывает все сессии и
+        оставшиеся токены восстановления.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PasswordResetComplete'}
+      responses:
+        '204':
+          description: Операция выполнена.
+        '400': {$ref: '#/components/responses/Error400'}
+        '413': {$ref: '#/components/responses/Error413'}
+        '415': {$ref: '#/components/responses/Error415'}
+        '422':
+          description: >-
+            Недействительный токен восстановления (INVALID_RESET_TOKEN); Некорректные данные
+            (VALIDATION_ERROR).
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '429': {$ref: '#/components/responses/Error429'}
+        '500': {$ref: '#/components/responses/Error500'}
+
+  /api/v1/me:
+    get:
+      summary: Получить текущего пользователя
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/User'}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '422': {$ref: '#/components/responses/Error422'}
+        '429': {$ref: '#/components/responses/Error429'}
+        '500': {$ref: '#/components/responses/Error500'}
+
+  /api/v1/groups:
+    get:
+      summary: Список своих групп
+      description: >-
+        Только группы, в которых пользователь имеет активное членство. Порядок: createdAt, id.
+      parameters:
+        - {$ref: '#/components/parameters/limit'}
+        - {$ref: '#/components/parameters/offset'}
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/GroupPage'}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '422': {$ref: '#/components/responses/Error422'}
+        '429': {$ref: '#/components/responses/Error429'}
+        '500': {$ref: '#/components/responses/Error500'}
+    post:
+      summary: Создать группу
+      description: >-
+        Создаёт группу с валютой RUB. Создатель становится ADMIN. Код приглашения доступен в
+        карточке группы только администратору.
+      parameters:
+        - {$ref: '#/components/parameters/IdempotencyKey'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/GroupCreate'}
+      responses:
+        '201':
+          description: Создано.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Group'}
+        '400': {$ref: '#/components/responses/Error400Command'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '409': {$ref: '#/components/responses/Error409Command'}
+        '413': {$ref: '#/components/responses/Error413'}
+        '415': {$ref: '#/components/responses/Error415'}
+        '422': {$ref: '#/components/responses/Error422'}
+        '429': {$ref: '#/components/responses/Error429'}
+        '500': {$ref: '#/components/responses/Error500'}
+
+  /api/v1/groups/join:
+    post:
+      summary: Вступить по коду
+      description: >-
+        Вступление по действующему коду. При существующем активном членстве возвращает его с кодом
+        200; прежние завершённые членства сохраняются.
+      parameters:
+        - {$ref: '#/components/parameters/IdempotencyKey'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/JoinRequest'}
+      responses:
+        '200':
+          description: Уже состоит в группе.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Membership'}
+        '201':
+          description: Создано.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Membership'}
+        '400': {$ref: '#/components/responses/Error400Command'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '404':
+          description: Недействительный код приглашения (INVALID_INVITATION).
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '409': {$ref: '#/components/responses/Error409Command'}
+        '413': {$ref: '#/components/responses/Error413'}
+        '415': {$ref: '#/components/responses/Error415'}
+        '422': {$ref: '#/components/responses/Error422'}
+        '429': {$ref: '#/components/responses/Error429'}
+        '500': {$ref: '#/components/responses/Error500'}
+
+  /api/v1/groups/{groupId}:
+    get:
+      summary: Получить группу
+      description: >-
+        Только действующий участник. Код приглашения доступен текущему ADMIN; для MEMBER
+        invitationCode=null.
+      parameters:
+        - {$ref: '#/components/parameters/groupId'}
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/GroupDetails'}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '403': {$ref: '#/components/responses/Error403'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '422': {$ref: '#/components/responses/Error422'}
+        '429': {$ref: '#/components/responses/Error429'}
+        '500': {$ref: '#/components/responses/Error500'}
+    delete:
+      summary: Удалить группу
+      description: >-
+        Только ADMIN. Все взаимные долги по каждой паре и остатки должны быть урегулированы.
+        Удаляются данные и история группы, но не аккаунты, сессии или другие группы. Повтор с
+        исходным Idempotency-Key и тем же запросом возвращает 204, пока доступна квитанция удаления;
+        другой аккаунт не может её использовать. При изменении запроса — 409 IDEMPOTENCY_CONFLICT.
+      parameters:
+        - {$ref: '#/components/parameters/groupId'}
+        - {$ref: '#/components/parameters/IdempotencyKey'}
+      responses:
+        '204':
+          description: Операция выполнена.
+        '400': {$ref: '#/components/responses/Error400Command'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '403': {$ref: '#/components/responses/Error403'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '409':
+          description: >-
+            Есть непогашенные долги (DEBTS_NOT_SETTLED); Ключ уже использован для другого запроса
+            (IDEMPOTENCY_CONFLICT); Команда ещё выполняется (IDEMPOTENCY_IN_PROGRESS); Не
+            урегулированы остатки (STOCK_NOT_RESOLVED).
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '422': {$ref: '#/components/responses/Error422'}
+        '429': {$ref: '#/components/responses/Error429'}
+        '500': {$ref: '#/components/responses/Error500'}
+
+  /api/v1/groups/{groupId}/members:
+    get:
+      summary: Получить участников
+      description: >-
+        Только действующий участник. Фильтр state позволяет получить исторические членства. Порядок:
+        joinedAt, id.
+      parameters:
+        - {$ref: '#/components/parameters/groupId'}
+        - {$ref: '#/components/parameters/limit'}
+        - {$ref: '#/components/parameters/offset'}
+        - name: state
+          in: query
+          schema: {type: string, enum: [ACTIVE, LEFT, EXCLUDED]}
+          required: false
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MembershipPage'}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '403': {$ref: '#/components/responses/Error403'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '422': {$ref: '#/components/responses/Error422'}
+        '429': {$ref: '#/components/responses/Error429'}
+        '500': {$ref: '#/components/responses/Error500'}
+
+  /api/v1/groups/{groupId}/invitation/rotate:
+    post:
+      summary: Заменить код приглашения
+      description: >-
+        Только действующий ADMIN. Возвращает новый код; предыдущий перестаёт действовать.
+      parameters:
+        - {$ref: '#/components/parameters/groupId'}
+        - {$ref: '#/components/parameters/IdempotencyKey'}
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Invitation'}
+        '400': {$ref: '#/components/responses/Error400Command'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '403': {$ref: '#/components/responses/Error403'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '409': {$ref: '#/components/responses/Error409Command'}
+        '413': {$ref: '#/components/responses/Error413'}
+        '415': {$ref: '#/components/responses/Error415'}
+        '422': {$ref: '#/components/responses/Error422'}
+        '429': {$ref: '#/components/responses/Error429'}
+        '500': {$ref: '#/components/responses/Error500'}
+
+  /api/v1/groups/{groupId}/admin-transfer:
+    post:
+      summary: Передать права администратора
+      description: >-
+        Только действующий ADMIN. Передаёт роль другому активному участнику; прежний администратор
+        становится MEMBER.
+      parameters:
+        - {$ref: '#/components/parameters/groupId'}
+        - {$ref: '#/components/parameters/IdempotencyKey'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AdminTransfer'}
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Group'}
+        '400': {$ref: '#/components/responses/Error400Command'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '403': {$ref: '#/components/responses/Error403'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '409': {$ref: '#/components/responses/Error409Command'}
+        '413': {$ref: '#/components/responses/Error413'}
+        '415': {$ref: '#/components/responses/Error415'}
+        '422': {$ref: '#/components/responses/Error422'}
+        '429': {$ref: '#/components/responses/Error429'}
+        '500': {$ref: '#/components/responses/Error500'}
+
+  /api/v1/groups/{groupId}/exit-conditions:
+    get:
+      summary: Проверить условия выхода
+      description: >-
+        Условия выхода текущего участника: взаимные долги, собственные остатки и необходимость
+        передачи роли ADMIN.
+      parameters:
+        - {$ref: '#/components/parameters/groupId'}
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ExitConditions'}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '403': {$ref: '#/components/responses/Error403'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '422': {$ref: '#/components/responses/Error422'}
+        '429': {$ref: '#/components/responses/Error429'}
+        '500': {$ref: '#/components/responses/Error500'}
+
+  /api/v1/groups/{groupId}/leave:
+    post:
+      summary: Выйти из группы
+      description: >-
+        Действующий участник может выйти после урегулирования всех взаимных долгов и собственных
+        остатков; ADMIN сначала передаёт роль. Связанные незавершённые возвраты, прощения и выкупы
+        (включая участие в будущем EQUAL) отменяются. Ожидающий возврат не уменьшает долг; сам факт
+        запроса не блокирует выход. История сохраняется; повтор выхода не создаёт новое событие.
+      parameters:
+        - {$ref: '#/components/parameters/groupId'}
+        - {$ref: '#/components/parameters/IdempotencyKey'}
+      responses:
+        '204':
+          description: Операция выполнена.
+        '400': {$ref: '#/components/responses/Error400Command'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '403': {$ref: '#/components/responses/Error403'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '409':
+          description: >-
+            Не переданы права администратора (ADMIN_TRANSFER_REQUIRED); Есть непогашенные долги
+            (DEBTS_NOT_SETTLED); Ключ уже использован для другого запроса (IDEMPOTENCY_CONFLICT);
+            Команда ещё выполняется (IDEMPOTENCY_IN_PROGRESS); Не урегулированы остатки
+            (STOCK_NOT_RESOLVED).
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '413': {$ref: '#/components/responses/Error413'}
+        '415': {$ref: '#/components/responses/Error415'}
+        '422': {$ref: '#/components/responses/Error422'}
+        '429': {$ref: '#/components/responses/Error429'}
+        '500': {$ref: '#/components/responses/Error500'}
+
+  /api/v1/groups/{groupId}/members/{userId}:
+    delete:
+      summary: Исключить участника
+      description: >-
+        Только ADMIN, исключающий другого действующего участника. При взаимных долгах отказ. Иначе
+        собственные остатки исключаемого списываются как TAKE без передачи собственности; связанные
+        незавершённые запросы отменяются, членство становится EXCLUDED. История сохраняется.
+      parameters:
+        - {$ref: '#/components/parameters/groupId'}
+        - {$ref: '#/components/parameters/userId'}
+        - {$ref: '#/components/parameters/IdempotencyKey'}
+      responses:
+        '204':
+          description: Операция выполнена.
+        '400': {$ref: '#/components/responses/Error400Command'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '403': {$ref: '#/components/responses/Error403'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '409':
+          description: >-
+            Есть непогашенные долги (DEBTS_NOT_SETTLED); Ключ уже использован для другого запроса
+            (IDEMPOTENCY_CONFLICT); Команда ещё выполняется (IDEMPOTENCY_IN_PROGRESS).
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '422': {$ref: '#/components/responses/Error422'}
+        '429': {$ref: '#/components/responses/Error429'}
+        '500': {$ref: '#/components/responses/Error500'}
+
+  /api/v1/catalog/products/{barcode}:
+    get:
+      summary: Найти товар по штрихкоду
+      description: >-
+        Авторизованный пользователь. Название товара из каталога — подсказка, а не подтверждённая
+        цена или масса. При отсутствии товара или недоступности каталога покупку можно ввести
+        вручную.
+      parameters:
+        - {$ref: '#/components/parameters/barcode'}
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CatalogProduct'}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '404':
+          description: Товар не найден (CATALOG_NOT_FOUND).
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '422': {$ref: '#/components/responses/Error422'}
+        '429': {$ref: '#/components/responses/Error429'}
+        '500': {$ref: '#/components/responses/Error500'}
+        '503':
+          description: Каталог недоступен (UPSTREAM_UNAVAILABLE).
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '504':
+          description: Каталог не ответил вовремя (UPSTREAM_TIMEOUT).
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+
+  /api/v1/groups/{groupId}/purchases:
+    get:
+      summary: 'Партии: холодильник или история покупок'
+      description: >-
+        Только действующий участник. Каждая покупка — отдельная партия. Фильтры позволяют получить
+        холодильник или историю покупок. Порядок: createdAt, id.
+      parameters:
+        - {$ref: '#/components/parameters/groupId'}
+        - {$ref: '#/components/parameters/limit'}
+        - {$ref: '#/components/parameters/offset'}
+        - name: stock
+          in: query
+          required: false
+          description: >-
+            AVAILABLE: активные партии с остатком > 0; ALL: история покупок, включая исчерпанные и
+            логически удалённые.
+          schema: {type: string, enum: [AVAILABLE, ALL], default: AVAILABLE}
+        - name: q
+          in: query
+          required: false
+          description: Поиск по названию.
+          schema: {type: string, maxLength: 160}
+        - name: ownerKind
+          in: query
+          required: false
+          description: Фильтр текущей принадлежности.
+          schema: {type: string, enum: [USER, GROUP]}
+        - name: ownerUserId
+          in: query
+          required: false
+          description: Фильтр текущего владельца.
+          schema: {type: string, format: uuid}
+        - name: mode
+          in: query
+          required: false
+          description: Фильтр текущего режима.
+          schema: {$ref: '#/components/schemas/SplitMode'}
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PurchaseLotPage'}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '403': {$ref: '#/components/responses/Error403'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '422': {$ref: '#/components/responses/Error422'}
+        '429': {$ref: '#/components/responses/Error429'}
+        '500': {$ref: '#/components/responses/Error500'}
+    post:
+      summary: Зарегистрировать покупку
+      description: >-
+        Действующий участник; плательщик — активный участник той же группы. Создаёт новую партию.
+        EQUAL сразу фиксирует точные доли выбранных участников с распределением остатка копеек по
+        общей очереди; самому себе долг не начисляется. PERSONAL и BY_CONSUMPTION не создают
+        предварительных долгов. Стоимость списаний и долги рассчитывает сервер.
+      parameters:
+        - {$ref: '#/components/parameters/groupId'}
+        - {$ref: '#/components/parameters/IdempotencyKey'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PurchaseCreate'}
+      responses:
+        '201':
+          description: Создано.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PurchaseLot'}
+        '400': {$ref: '#/components/responses/Error400Command'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '403': {$ref: '#/components/responses/Error403'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '409': {$ref: '#/components/responses/Error409Command'}
+        '413': {$ref: '#/components/responses/Error413'}
+        '415': {$ref: '#/components/responses/Error415'}
+        '422': {$ref: '#/components/responses/Error422Amount'}
+        '429': {$ref: '#/components/responses/Error429'}
+        '500': {$ref: '#/components/responses/Error500'}
+
+  /api/v1/groups/{groupId}/purchases/{lotId}:
+    get:
+      summary: Получить покупку
+      description: >-
+        Только действующий участник. Возвращает покупку, в том числе логически удалённую.
+      parameters:
+        - {$ref: '#/components/parameters/groupId'}
+        - {$ref: '#/components/parameters/lotId'}
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PurchaseLot'}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '403': {$ref: '#/components/responses/Error403'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '422': {$ref: '#/components/responses/Error422'}
+        '429': {$ref: '#/components/responses/Error429'}
+        '500': {$ref: '#/components/responses/Error500'}
+    patch:
+      summary: Исправить сведения покупки
+      description: >-
+        Только первоначальный плательщик. Метаданные не меняют обязательства. Финансовая коррекция
+        допустима до первого списания и без связанных подтверждённых возвратов или прощений:
+        заменяемые начисления и их взаимозачёты аннулируются, новые доли рассчитываются сервером.
+        История до и после сохраняется; поздние суммы и условия выкупленного периода не
+        пересчитываются. Финансовая корректировка отклоняется целиком, если она восстановит остаток
+        или задолженность выбывшего участника. expectedVersion — версия
+        партии; несовпадение даёт 409 VERSION_CONFLICT.
+      parameters:
+        - {$ref: '#/components/parameters/groupId'}
+        - {$ref: '#/components/parameters/lotId'}
+        - {$ref: '#/components/parameters/IdempotencyKey'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PurchaseUpdate'}
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PurchaseLot'}
+        '400': {$ref: '#/components/responses/Error400Command'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '403': {$ref: '#/components/responses/Error403'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '409':
+          description: >-
+            Невозможно изменить распределение стоимости (COST_ALLOCATION_CONFLICT); Изменение
+            запрещено (EDIT_FORBIDDEN); Корректировка восстановит остаток или долг выбывшего
+            участника (FORMER_MEMBER_RESTORATION); Ключ уже использован для другого запроса
+            (IDEMPOTENCY_CONFLICT); Команда ещё выполняется (IDEMPOTENCY_IN_PROGRESS); Данные
+            изменились (VERSION_CONFLICT).
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '413': {$ref: '#/components/responses/Error413'}
+        '415': {$ref: '#/components/responses/Error415'}
+        '422': {$ref: '#/components/responses/Error422Amount'}
+        '429': {$ref: '#/components/responses/Error429'}
+        '500': {$ref: '#/components/responses/Error500'}
+    delete:
+      summary: Удалить допустимую покупку
+      description: >-
+        Плательщик либо автор покупки до первого списания и без связанных погашений. Покупка
+        логически удаляется, непогашенные начисления аннулируются, история сохраняется. После
+        завершённого BUYOUT или GIVE_TO_GROUP удаление запрещено независимо от наличия последующего
+        потребления или начислений (409 DELETE_FORBIDDEN). Удаление отклоняется целиком,
+        если оно восстановит задолженность выбывшего участника. expectedVersion — версия партии;
+        несовпадение даёт 409 VERSION_CONFLICT.
+      parameters:
+        - {$ref: '#/components/parameters/groupId'}
+        - {$ref: '#/components/parameters/lotId'}
+        - {$ref: '#/components/parameters/IdempotencyKey'}
+        - {$ref: '#/components/parameters/expectedVersionQuery'}
+      responses:
+        '204':
+          description: Операция выполнена.
+        '400': {$ref: '#/components/responses/Error400Command'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '403': {$ref: '#/components/responses/Error403'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '409':
+          description: >-
+            Удаление запрещено (DELETE_FORBIDDEN); Удаление восстановит долг выбывшего участника
+            (FORMER_MEMBER_RESTORATION); Ключ уже использован для другого запроса
+            (IDEMPOTENCY_CONFLICT); Команда ещё выполняется (IDEMPOTENCY_IN_PROGRESS); Данные
+            изменились (VERSION_CONFLICT).
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '422': {$ref: '#/components/responses/Error422'}
+        '429': {$ref: '#/components/responses/Error429'}
+        '500': {$ref: '#/components/responses/Error500'}
+
+  /api/v1/groups/{groupId}/purchases/{lotId}/consumptions:
+    post:
+      summary: Зарегистрировать потребление
+      description: >-
+        Потребление от своего имени: PERSONAL — только владелец, общие режимы и бесплатные групповые
+        запасы — действующие участники. Сервер проверяет текущий период и остаток, рассчитывает
+        точную стоимость, сначала расходуя восстановленные части, и создаёт необходимые начисления и
+        взаимозачёты. При нехватке остатка операция отклоняется целиком. Бесплатный запас не создаёт
+        долгов.
+      parameters:
+        - {$ref: '#/components/parameters/groupId'}
+        - {$ref: '#/components/parameters/lotId'}
+        - {$ref: '#/components/parameters/IdempotencyKey'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ConsumptionCreate'}
+      responses:
+        '201':
+          description: Создано.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ConsumedResult'}
+        '400': {$ref: '#/components/responses/Error400Command'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '403': {$ref: '#/components/responses/Error403'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '409':
+          description: >-
+            Ключ уже использован для другого запроса (IDEMPOTENCY_CONFLICT); Команда ещё выполняется
+            (IDEMPOTENCY_IN_PROGRESS); Недостаточный остаток (INSUFFICIENT_STOCK); Период владения
+            изменился (PERIOD_CHANGED).
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '413': {$ref: '#/components/responses/Error413'}
+        '415': {$ref: '#/components/responses/Error415'}
+        '422': {$ref: '#/components/responses/Error422Amount'}
+        '429': {$ref: '#/components/responses/Error429'}
+        '500': {$ref: '#/components/responses/Error500'}
+
+  /api/v1/groups/{groupId}/consumptions/{consumptionId}/cancellation:
+    post:
+      summary: Отменить своё потребление
+      description: >-
+        Только автор потребления, в том числе при наличии ADMIN. Отмена запрещена после передачи
+        остатка или закрытия исходного периода, независимо от наличия начисления, а также после
+        связанного подтверждённого возврата или прощения. Если отмена восстановит остаток или
+        задолженность выбывшего участника, команда отклоняется целиком. Восстанавливаются точные количество и
+        стоимость; аннулируются связанные начисления и их взаимозачёты. Более поздние стоимости не
+        пересчитываются. Повторная отмена тем же автором с новым ключом возвращает уже существующую
+        отмену (200).
+      parameters:
+        - {$ref: '#/components/parameters/groupId'}
+        - {$ref: '#/components/parameters/consumptionId'}
+        - {$ref: '#/components/parameters/IdempotencyKey'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CancellationCreate'}
+      responses:
+        '200':
+          description: Операция уже отменена тем же автором.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CancellationResult'}
+        '201':
+          description: Создано.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CancellationResult'}
+        '400': {$ref: '#/components/responses/Error400Command'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '403': {$ref: '#/components/responses/Error403'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '409':
+          description: >-
+            Отмена запрещена (CANCELLATION_FORBIDDEN); Отмена восстановит остаток или долг выбывшего
+            участника (FORMER_MEMBER_RESTORATION); Ключ уже использован для другого запроса
+            (IDEMPOTENCY_CONFLICT); Команда ещё выполняется (IDEMPOTENCY_IN_PROGRESS).
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '413': {$ref: '#/components/responses/Error413'}
+        '415': {$ref: '#/components/responses/Error415'}
+        '422': {$ref: '#/components/responses/Error422'}
+        '429': {$ref: '#/components/responses/Error429'}
+        '500': {$ref: '#/components/responses/Error500'}
+
+  /api/v1/groups/{groupId}/purchases/{lotId}/dispositions:
+    post:
+      summary: Выбросить, забрать или оставить группе остаток
+      description: >-
+        DISCARD — плательщик либо текущий владелец; TAKE и GIVE_TO_GROUP — текущий владелец. DISCARD
+        не начисляет долг другим, TAKE не меняет собственность. GIVE_TO_GROUP передаёт весь остаток
+        группе: новый бесплатный период доступен всем действующим участникам, включая бывший
+        PERSONAL. Прежние долги не меняются.
+      parameters:
+        - {$ref: '#/components/parameters/groupId'}
+        - {$ref: '#/components/parameters/lotId'}
+        - {$ref: '#/components/parameters/IdempotencyKey'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/DispositionCreate'}
+      responses:
+        '201':
+          description: Создано.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DispositionResult'}
+        '400': {$ref: '#/components/responses/Error400Command'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '403': {$ref: '#/components/responses/Error403'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '409':
+          description: >-
+            Ключ уже использован для другого запроса (IDEMPOTENCY_CONFLICT); Команда ещё выполняется
+            (IDEMPOTENCY_IN_PROGRESS); Недостаточный остаток (INSUFFICIENT_STOCK); Недопустимое
+            состояние (INVALID_STATE); Период владения изменился (PERIOD_CHANGED).
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '413': {$ref: '#/components/responses/Error413'}
+        '415': {$ref: '#/components/responses/Error415'}
+        '422': {$ref: '#/components/responses/Error422'}
+        '429': {$ref: '#/components/responses/Error429'}
+        '500': {$ref: '#/components/responses/Error500'}
+
+  /api/v1/groups/{groupId}/debts:
+    get:
+      summary: Текущие долги группы
+      description: >-
+        Только действующий участник. Возвращает текущие взаимные долги группы по парам
+        пользователей.
+      parameters:
+        - {$ref: '#/components/parameters/groupId'}
+        - {$ref: '#/components/parameters/limit'}
+        - {$ref: '#/components/parameters/offset'}
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DebtPage'}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '403': {$ref: '#/components/responses/Error403'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '422': {$ref: '#/components/responses/Error422'}
+        '429': {$ref: '#/components/responses/Error429'}
+        '500': {$ref: '#/components/responses/Error500'}
+
+  /api/v1/groups/{groupId}/debts/{otherUserId}:
+    get:
+      summary: Детализация своей пары взаиморасчётов
+      description: >-
+        Только действующий участник, одна из сторон — текущий пользователь. Исторические членства
+        объединяются по пользователю. Баланс всей пары не зависит от страницы начислений. Начисления
+        упорядочены по sequence ASC; источники, погашения и взаимозачёты соответствуют одному снимку
+        чтения.
+      parameters:
+        - {$ref: '#/components/parameters/groupId'}
+        - {$ref: '#/components/parameters/otherUserId'}
+        - {$ref: '#/components/parameters/limit'}
+        - {$ref: '#/components/parameters/offset'}
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DebtDetails'}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '403': {$ref: '#/components/responses/Error403'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '422': {$ref: '#/components/responses/Error422'}
+        '429': {$ref: '#/components/responses/Error429'}
+        '500': {$ref: '#/components/responses/Error500'}
+
+  /api/v1/groups/{groupId}/history:
+    get:
+      summary: История операций группы
+      description: >-
+        Только действующий участник; включая историю бывших участников. Сортировка sequence DESC.
+        Фильтры: партия, вид события, автор и время. details содержит данные для просмотра
+        подробностей операций. Исторические данные не подтверждают актуальные права на новые
+        команды.
+      parameters:
+        - {$ref: '#/components/parameters/groupId'}
+        - {$ref: '#/components/parameters/limit'}
+        - {$ref: '#/components/parameters/offset'}
+        - name: lotId
+          in: query
+          required: false
+          description: История конкретной партии, включая периоды и завершённые передачи.
+          schema: {type: string, format: uuid}
+        - name: kind
+          in: query
+          required: false
+          description: Вид события, например RECORD_CONSUMPTION или CANCEL_CONSUMPTION.
+          schema: {type: string, maxLength: 40}
+        - name: actorUserId
+          in: query
+          required: false
+          description: Автор действия, включая бывших участников.
+          schema: {type: string, format: uuid}
+        - name: from
+          in: query
+          required: false
+          description: Начало периода включительно.
+          schema: {type: string, format: date-time}
+        - name: to
+          in: query
+          required: false
+          description: Конец периода исключительно.
+          schema: {type: string, format: date-time}
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/HistoryEventPage'}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '403': {$ref: '#/components/responses/Error403'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '422': {$ref: '#/components/responses/Error422'}
+        '429': {$ref: '#/components/responses/Error429'}
+        '500': {$ref: '#/components/responses/Error500'}
+
+  /api/v1/groups/{groupId}/purchases/{lotId}/buyouts:
+    post:
+      summary: Предложить выкуп всего остатка
+      description: >-
+        Покупатель — действующий участник, не владеющий текущим периодом. Выкупается только весь
+        остаток, включая чужой PERSONAL. Фиксируются исходный период, владелец, количество и
+        согласованная цена; бесплатный запас GROUP выкупа не требует.
+      parameters:
+        - {$ref: '#/components/parameters/groupId'}
+        - {$ref: '#/components/parameters/lotId'}
+        - {$ref: '#/components/parameters/IdempotencyKey'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/BuyoutCreate'}
+      responses:
+        '201':
+          description: Создано.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Buyout'}
+        '400': {$ref: '#/components/responses/Error400Command'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '403': {$ref: '#/components/responses/Error403'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '409':
+          description: >-
+            Ключ уже использован для другого запроса (IDEMPOTENCY_CONFLICT); Команда ещё выполняется
+            (IDEMPOTENCY_IN_PROGRESS); Недопустимое состояние (INVALID_STATE); Запрос устарел
+            (STALE_REQUEST).
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '413': {$ref: '#/components/responses/Error413'}
+        '415': {$ref: '#/components/responses/Error415'}
+        '422': {$ref: '#/components/responses/Error422'}
+        '429': {$ref: '#/components/responses/Error429'}
+        '500': {$ref: '#/components/responses/Error500'}
+
+  /api/v1/groups/{groupId}/buyouts:
+    get:
+      summary: Список предложений выкупа
+      description: 'Только действующий участник. Порядок: createdAt, id.'
+      parameters:
+        - {$ref: '#/components/parameters/groupId'}
+        - {$ref: '#/components/parameters/limit'}
+        - {$ref: '#/components/parameters/offset'}
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/BuyoutPage'}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '403': {$ref: '#/components/responses/Error403'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '422': {$ref: '#/components/responses/Error422'}
+        '429': {$ref: '#/components/responses/Error429'}
+        '500': {$ref: '#/components/responses/Error500'}
+
+  /api/v1/groups/{groupId}/buyouts/{buyoutId}:
+    get:
+      summary: Только действующий участник.
+      parameters:
+        - {$ref: '#/components/parameters/groupId'}
+        - {$ref: '#/components/parameters/buyoutId'}
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Buyout'}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '403': {$ref: '#/components/responses/Error403'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '422': {$ref: '#/components/responses/Error422'}
+        '429': {$ref: '#/components/responses/Error429'}
+        '500': {$ref: '#/components/responses/Error500'}
+
+  /api/v1/groups/{groupId}/debt-operations:
+    post:
+      summary: Сообщить о возврате, попросить прощение или простить долг
+      description: >-
+        Должник создаёт REPAYMENT или запрос FORGIVENESS в PENDING; кредитор создаёт FORGIVENESS
+        сразу CONFIRMED. Чужой долг изменить нельзя. Сумма положительна и не превышает текущий долг.
+        Прямое прощение сразу распределяется по FIFO.
+      parameters:
+        - {$ref: '#/components/parameters/groupId'}
+        - {$ref: '#/components/parameters/IdempotencyKey'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/DebtOperationCreate'}
+      responses:
+        '201':
+          description: Создано.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DebtOperationResult'}
+        '400': {$ref: '#/components/responses/Error400Command'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '403': {$ref: '#/components/responses/Error403'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '409':
+          description: >-
+            Долг изменился (DEBT_CHANGED); Ключ уже использован для другого запроса
+            (IDEMPOTENCY_CONFLICT); Команда ещё выполняется (IDEMPOTENCY_IN_PROGRESS); Недопустимое состояние (INVALID_STATE).
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '413': {$ref: '#/components/responses/Error413'}
+        '415': {$ref: '#/components/responses/Error415'}
+        '422': {$ref: '#/components/responses/Error422Amount'}
+        '429': {$ref: '#/components/responses/Error429'}
+        '500': {$ref: '#/components/responses/Error500'}
+    get:
+      summary: Возвраты и прощения группы
+      description: >-
+        Только действующий участник. Возвраты и прощения группы, включая исторических участников.
+        Порядок: createdAt, id.
+      parameters:
+        - {$ref: '#/components/parameters/groupId'}
+        - {$ref: '#/components/parameters/limit'}
+        - {$ref: '#/components/parameters/offset'}
+        - {$ref: '#/components/parameters/otherUserFilter'}
+        - name: kind
+          in: query
+          required: false
+          description: Вид операции.
+          schema: {type: string, enum: [REPAYMENT, FORGIVENESS]}
+        - name: state
+          in: query
+          required: false
+          description: Состояние.
+          schema: {type: string, enum: [PENDING, CONFIRMED, REJECTED, STALE, CANCELLED]}
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DebtOperationPage'}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '403': {$ref: '#/components/responses/Error403'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '422': {$ref: '#/components/responses/Error422'}
+        '429': {$ref: '#/components/responses/Error429'}
+        '500': {$ref: '#/components/responses/Error500'}
+
+  /api/v1/groups/{groupId}/debt-operations/{operationId}:
+    get:
+      summary: Карточка возврата или прощения
+      description: >-
+        Только действующий участник. Операция, её распределения и актуальный баланс пары
+        соответствуют одному снимку чтения; исторические стороны определяются по пользователю.
+      parameters:
+        - {$ref: '#/components/parameters/groupId'}
+        - {$ref: '#/components/parameters/operationId'}
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DebtOperationResult'}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '403': {$ref: '#/components/responses/Error403'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '422': {$ref: '#/components/responses/Error422'}
+        '429': {$ref: '#/components/responses/Error429'}
+        '500': {$ref: '#/components/responses/Error500'}
+
+  /api/v1/groups/{groupId}/debt-operations/{operationId}/decision:
+    post:
+      summary: Подтвердить или отклонить возврат либо прощение
+      description: >-
+        Только кредитор. expectedVersion — версия долговой операции. При CONFIRM повторно
+        проверяется весь текущий долг: если его недостаточно, возвращается 409 DEBT_CHANGED,
+        REPAYMENT становится REJECTED, FORGIVENESS — STALE; сумма не уменьшается и погашений нет.
+        Иначе операция становится CONFIRMED, погашение распределяется по FIFO. REJECT не меняет
+        долг. Подтверждённая операция неизменна; повтор не создаёт новых погашений.
+      parameters:
+        - {$ref: '#/components/parameters/groupId'}
+        - {$ref: '#/components/parameters/operationId'}
+        - {$ref: '#/components/parameters/IdempotencyKey'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/DebtDecision'}
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DebtOperationResult'}
+        '400': {$ref: '#/components/responses/Error400Command'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '403': {$ref: '#/components/responses/Error403'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '409':
+          description: >-
+            Долг изменился (DEBT_CHANGED); Ключ уже использован для другого запроса
+            (IDEMPOTENCY_CONFLICT); Команда ещё выполняется (IDEMPOTENCY_IN_PROGRESS); Недопустимое состояние (INVALID_STATE); Данные изменились
+            (VERSION_CONFLICT).
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '413': {$ref: '#/components/responses/Error413'}
+        '415': {$ref: '#/components/responses/Error415'}
+        '422': {$ref: '#/components/responses/Error422Amount'}
+        '429': {$ref: '#/components/responses/Error429'}
+        '500': {$ref: '#/components/responses/Error500'}
+
+  /api/v1/groups/{groupId}/buyouts/{buyoutId}/actions:
+    post:
+      summary: Согласовать выкуп, отметить или подтвердить оплату
+      description: >-
+        expectedVersion — версия предложения выкупа. ACCEPT/REJECT: продавец из PROPOSED; MARK_PAID:
+        покупатель из ACCEPTED или PAYMENT_REJECTED; REJECT_PAYMENT/CONFIRM_PAYMENT: продавец из
+        PAYMENT_MARKED. При подтверждении повторно проверяются исходный период, владелец и весь
+        остаток; изменение даёт STALE и 409 без передачи. COMPLETED закрывает исходный период и
+        создаёт новый по согласованной цене и режиму. Прежние долги и плательщик сохраняются. До
+        подтверждения оплаты собственность не меняется. Прекращение членства отменяет незавершённый
+        запрос. Повтор подтверждения не создаёт новую передачу.
+      parameters:
+        - {$ref: '#/components/parameters/groupId'}
+        - {$ref: '#/components/parameters/buyoutId'}
+        - {$ref: '#/components/parameters/IdempotencyKey'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/BuyoutAction'}
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/BuyoutResult'}
+        '400': {$ref: '#/components/responses/Error400Command'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '403': {$ref: '#/components/responses/Error403'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '409':
+          description: >-
+            Ключ уже использован для другого запроса (IDEMPOTENCY_CONFLICT); Команда ещё выполняется
+            (IDEMPOTENCY_IN_PROGRESS); Недопустимое состояние (INVALID_STATE); Запрос устарел
+            (STALE_REQUEST); Данные изменились (VERSION_CONFLICT).
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '413': {$ref: '#/components/responses/Error413'}
+        '415': {$ref: '#/components/responses/Error415'}
+        '422': {$ref: '#/components/responses/Error422'}
+        '429': {$ref: '#/components/responses/Error429'}
+        '500': {$ref: '#/components/responses/Error500'}
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: >-
+        JWT действует 15 минут. Отозванная или истёкшая сессия недействительна. Доступ к группе
+        требует действующего членства; роль проверяется при запросе.
+  parameters:
+    groupId:
+      name: groupId
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+
+    lotId:
+      name: lotId
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+
+    consumptionId:
+      name: consumptionId
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+
+    buyoutId:
+      name: buyoutId
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+
+    userId:
+      name: userId
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+
+    otherUserId:
+      name: otherUserId
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+
+    barcode:
+      name: barcode
+      in: path
+      required: true
+      description: Числовой код упаковки.
+      schema: {type: string, pattern: '^[0-9]{8,14}$'}
+
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: >-
+        UUID команды. Повтор того же запроса с тем же аккаунтом и ключом возвращает исходный ответ
+        при сохранении прав. Другой запрос с тем же ключом — 409 IDEMPOTENCY_CONFLICT. Для удаления
+        группы допускается повтор исходного 204, пока доступна квитанция.
+      schema: {type: string, format: uuid}
+
+    limit:
+      name: limit
+      in: query
+      required: false
+      schema: {type: integer, minimum: 1, maximum: 100, default: 20}
+
+    otherUserFilter:
+      name: otherUserId
+      in: query
+      required: false
+      description: >-
+        Ограничить детализацию своей парой с этим пользователем; исторические участники доступны для
+        чтения.
+      schema: {type: string, format: uuid}
+
+    expectedVersionQuery:
+      name: expectedVersion
+      in: query
+      required: true
+      description: Последняя прочитанная версия удаляемого объекта.
+      schema: {type: integer, format: int64, minimum: 1, maximum: 9223372036854775807}
+
+    offset:
+      name: offset
+      in: query
+      required: false
+      description: >-
+        Смещение страницы. nextOffset=null — конец списка. После изменения данных начать с 0. asOf —
+        время чтения; при повторе команды сохраняется исходное время.
+      schema: {type: integer, format: int32, minimum: 0, default: 0, maximum: 2147483647}
+
+    operationId:
+      name: operationId
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+  responses:
+    Error400:
+      description: Некорректный JSON (MALFORMED_JSON).
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+
+    Error400Command:
+      description: >-
+        Не передан Idempotency-Key (IDEMPOTENCY_KEY_REQUIRED); Некорректный JSON (MALFORMED_JSON).
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+
+    Error401:
+      description: Требуется действующий токен (UNAUTHENTICATED).
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+
+    Error403:
+      description: Недостаточно прав (FORBIDDEN).
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+
+    Error404:
+      description: Ресурс не найден (NOT_FOUND).
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+
+    Error409Command:
+      description: >-
+        Ключ уже использован для другого запроса (IDEMPOTENCY_CONFLICT); Команда ещё выполняется
+        (IDEMPOTENCY_IN_PROGRESS).
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+
+    Error413:
+      description: Слишком большой запрос (PAYLOAD_TOO_LARGE).
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+
+    Error415:
+      description: Неподдерживаемый тип содержимого (UNSUPPORTED_MEDIA_TYPE).
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+
+    Error422:
+      description: Некорректные данные (VALIDATION_ERROR).
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+
+    Error422Amount:
+      description: >-
+        Число выходит за допустимые пределы (INTEGER_OVERFLOW); Некорректные данные
+        (VALIDATION_ERROR).
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+
+    Error429:
+      description: Слишком много запросов (RATE_LIMITED).
+      headers:
+        Retry-After:
+          description: Время до следующей попытки в секундах.
+          schema: {type: integer, minimum: 1}
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+
+    Error500:
+      description: Ошибка сервера (INTERNAL_ERROR).
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+  schemas:
+    Quantity: {type: integer, format: int64, minimum: 1, maximum: 9223372036854775807}
+    MoneyMinor: {type: integer, format: int64, minimum: 0, maximum: 9223372036854775807}
+    PositiveMoneyMinor: {type: integer, format: int64, minimum: 1, maximum: 9223372036854775807}
+    Unit: {type: string, enum: [G, ML, PCS]}
+    SplitMode: {type: string, enum: [PERSONAL, EQUAL, BY_CONSUMPTION]}
+
+    User:
+      type: object
+      additionalProperties: false
+      properties:
+        id: {type: string, format: uuid}
+        displayName: {type: string}
+        email: {type: string, format: email}
+      required: [id, displayName, email]
+
+    Group:
+      type: object
+      additionalProperties: false
+      properties:
+        id: {type: string, format: uuid}
+        name: {type: string}
+        currencyCode: {type: string, pattern: '^[A-Z]{3}$'}
+        myRole: {type: string, enum: [MEMBER, ADMIN]}
+        createdAt: {type: string, format: date-time}
+      required: [id, name, currencyCode, myRole, createdAt]
+
+    Membership:
+      type: object
+      additionalProperties: false
+      properties:
+        id: {type: string, format: uuid}
+        groupId: {type: string, format: uuid}
+        userId: {type: string, format: uuid}
+        displayName: {type: string}
+        role: {type: string, enum: [MEMBER, ADMIN]}
+        state: {type: string, enum: [ACTIVE, LEFT, EXCLUDED]}
+        joinedAt: {type: string, format: date-time}
+        endedAt: {type: string, format: date-time, nullable: true}
+      required: [id, groupId, userId, displayName, role, state, joinedAt, endedAt]
+      allOf:
+        - oneOf:
+            - type: object
+              properties:
+                state: {type: string, enum: [ACTIVE]}
+                endedAt: {type: string, nullable: true, enum: [null]}
+              required: [state, endedAt]
+            - type: object
+              properties:
+                state: {type: string, enum: [LEFT, EXCLUDED]}
+                endedAt: {type: string, format: date-time}
+              required: [state, endedAt]
+      description: >-
+        ACTIVE: endedAt=null; LEFT/EXCLUDED: endedAt задан и не раньше joinedAt. Сравнение дат
+        проверяет сервер.
+
+    Period:
+      type: object
+      additionalProperties: false
+      properties:
+        id: {type: string, format: uuid}
+        lotId: {type: string, format: uuid}
+        ownerKind:
+          description: USER — принадлежит пользователю; GROUP — бесплатный запас группы.
+          readOnly: true
+          type: string
+          enum: [USER, GROUP]
+        ownerUserId: {type: string, format: uuid, nullable: true}
+        mode: {type: string, enum: [PERSONAL, EQUAL, BY_CONSUMPTION, null], nullable: true}
+        baseQuantity: {$ref: '#/components/schemas/Quantity'}
+        baseCostMinor: {$ref: '#/components/schemas/MoneyMinor'}
+        remainingQuantity: {type: integer, format: int64, minimum: 0, maximum: 9223372036854775807}
+        remainingCostMinor: {$ref: '#/components/schemas/MoneyMinor'}
+        state: {type: string, enum: [ACTIVE, CLOSED, VOID]}
+        openedAt: {type: string, format: date-time}
+        closedAt: {type: string, format: date-time, nullable: true}
+        shares:
+          type: array
+          items: {$ref: '#/components/schemas/SplitShare'}
+      required: [id, lotId, ownerKind, ownerUserId, mode, baseQuantity, baseCostMinor, remainingQuantity, remainingCostMinor,
+        state, openedAt, closedAt, shares]
+      description: >-
+        EQUAL: доли включают собственную и нулевые доли, их сумма равна baseCostMinor. ACTIVE:
+        closedAt=null, в том числе при нулевом остатке. CLOSED: завершённая передача и нулевой
+        остаток. VOID: аннулированный период удалённой покупки. CLOSED/VOID имеют closedAt. Передача
+        связывает разные периоды одной партии.
+      oneOf:
+        - type: object
+          properties:
+            ownerKind: {type: string, enum: [USER]}
+            ownerUserId: {type: string, format: uuid}
+            mode: {type: string, enum: [EQUAL]}
+            shares:
+              type: array
+              items: {$ref: '#/components/schemas/SplitShare'}
+              minItems: 1
+          required: [ownerKind, ownerUserId, mode, shares]
+        - type: object
+          properties:
+            ownerKind: {type: string, enum: [USER]}
+            ownerUserId: {type: string, format: uuid}
+            mode: {type: string, enum: [PERSONAL, BY_CONSUMPTION]}
+            shares:
+              type: array
+              items: {$ref: '#/components/schemas/SplitShare'}
+              maxItems: 0
+          required: [ownerKind, ownerUserId, mode, shares]
+        - type: object
+          properties:
+            ownerKind: {type: string, enum: [GROUP]}
+            ownerUserId: {type: string, nullable: true, enum: [null]}
+            mode: {type: string, nullable: true, enum: [null]}
+            baseCostMinor: {type: integer, enum: [0]}
+            remainingCostMinor: {type: integer, enum: [0]}
+            shares:
+              type: array
+              items: {$ref: '#/components/schemas/SplitShare'}
+              maxItems: 0
+          required: [ownerKind, ownerUserId, mode, baseCostMinor, remainingCostMinor, shares]
+      allOf:
+        - oneOf:
+            - type: object
+              properties:
+                state: {type: string, enum: [ACTIVE]}
+                closedAt: {type: string, nullable: true, enum: [null]}
+              required: [state, closedAt]
+            - type: object
+              properties:
+                state: {type: string, enum: [CLOSED]}
+                closedAt: {type: string, format: date-time}
+                remainingQuantity: {type: integer, enum: [0]}
+                remainingCostMinor: {type: integer, enum: [0]}
+              required: [state, closedAt, remainingQuantity, remainingCostMinor]
+            - type: object
+              properties:
+                state: {type: string, enum: [VOID]}
+                closedAt: {type: string, format: date-time}
+                remainingQuantity: {type: integer, enum: [0]}
+                remainingCostMinor: {type: integer, enum: [0]}
+              required: [state, closedAt, remainingQuantity, remainingCostMinor]
+
+    NullablePeriod:
+      description: Период владения либо null, если соответствующего периода нет.
+      oneOf:
+        - {$ref: '#/components/schemas/Period'}
+        - {type: object, nullable: true, enum: [null]}
+
+    PurchaseLot:
+      type: object
+      additionalProperties: false
+      properties:
+        id: {type: string, format: uuid}
+        groupId: {type: string, format: uuid}
+        name: {type: string}
+        unit: {$ref: '#/components/schemas/Unit'}
+        barcode: {type: string, pattern: '^[0-9]{8,14}$', nullable: true}
+        initialQuantity: {type: integer, format: int64, minimum: 1, maximum: 9223372036854775807}
+        initialCostMinor: {$ref: '#/components/schemas/MoneyMinor'}
+        purchaseDate: {type: string, format: date}
+        payerUserId: {type: string, format: uuid}
+        authorUserId: {type: string, format: uuid}
+        state: {type: string, enum: [ACTIVE, DELETED]}
+        version:
+          type: integer
+          format: int64
+          minimum: 1
+          maximum: 9223372036854775807
+          description: >-
+            Версия партии увеличивается при изменении сведений, условий, остатка или периода
+            владения. Повтор без нового эффекта версию не меняет.
+        currentPeriod: {$ref: '#/components/schemas/NullablePeriod'}
+        createdAt: {type: string, format: date-time}
+      required: [id, groupId, name, unit, barcode, initialQuantity, initialCostMinor, purchaseDate, payerUserId, authorUserId,
+        state, version, currentPeriod, createdAt]
+      oneOf:
+        - type: object
+          properties:
+            state: {type: string, enum: [ACTIVE]}
+            currentPeriod:
+              allOf:
+                - {$ref: '#/components/schemas/Period'}
+                - type: object
+                  properties:
+                    state: {type: string, enum: [ACTIVE]}
+                  required: [state]
+          required: [state, currentPeriod]
+        - type: object
+          properties:
+            state: {type: string, enum: [DELETED]}
+            currentPeriod: {type: object, nullable: true, enum: [null]}
+          required: [state, currentPeriod]
+      description: >-
+        ACTIVE имеет ровно один currentPeriod в ACTIVE, даже при нулевом остатке. DELETED имеет
+        currentPeriod=null; исторические периоды сохраняются. currentPeriod.lotId совпадает с id
+        (проверка сервера).
+
+    Charge:
+      type: object
+      additionalProperties: false
+      properties:
+        id: {type: string, format: uuid}
+        periodId: {type: string, format: uuid}
+        consumptionId: {type: string, format: uuid, nullable: true}
+        debtorUserId: {type: string, format: uuid}
+        creditorUserId: {type: string, format: uuid}
+        amountMinor: {type: integer, format: int64, minimum: 1, maximum: 9223372036854775807}
+        settledMinor: {type: integer, format: int64, minimum: 0, maximum: 9223372036854775807}
+        offsetMinor: {type: integer, format: int64, minimum: 0, maximum: 9223372036854775807}
+        outstandingMinor: {type: integer, format: int64, minimum: 0, maximum: 9223372036854775807}
+        sequence: {type: integer, format: int64, minimum: 1, maximum: 9223372036854775807}
+        voided: {type: boolean}
+        createdAt: {type: string, format: date-time}
+      required: [id, periodId, consumptionId, debtorUserId, creditorUserId, amountMinor, settledMinor, offsetMinor, outstandingMinor,
+        sequence, voided, createdAt]
+
+    Consumption:
+      type: object
+      additionalProperties: false
+      properties:
+        id: {type: string, format: uuid}
+        periodId: {type: string, format: uuid}
+        authorUserId: {type: string, format: uuid}
+        quantity: {$ref: '#/components/schemas/Quantity'}
+        costMinor: {type: integer, format: int64, minimum: 0, maximum: 9223372036854775807}
+        createdAt: {type: string, format: date-time}
+        cancellationId: {type: string, format: uuid, nullable: true}
+      required: [id, periodId, authorUserId, quantity, costMinor, createdAt, cancellationId]
+
+    Cancellation:
+      type: object
+      additionalProperties: false
+      properties:
+        id: {type: string, format: uuid}
+        consumptionId: {type: string, format: uuid}
+        authorUserId: {type: string, format: uuid}
+        reason: {type: string}
+        quantity: {$ref: '#/components/schemas/Quantity'}
+        costMinor: {type: integer, format: int64, minimum: 0, maximum: 9223372036854775807}
+        createdAt: {type: string, format: date-time}
+      required: [id, consumptionId, authorUserId, reason, quantity, costMinor, createdAt]
+
+    Allocation:
+      type: object
+      additionalProperties: false
+      properties:
+        id: {type: string, format: uuid}
+        chargeId: {type: string, format: uuid}
+        debtOperationId: {type: string, format: uuid}
+        amountMinor: {$ref: '#/components/schemas/PositiveMoneyMinor'}
+        position: {type: integer, format: int32, minimum: 0}
+      required: [id, chargeId, debtOperationId, amountMinor, position]
+      description: >-
+        Распределение подтверждённого возврата или прощения на конкретное начисление в порядке FIFO.
+
+    Offset:
+      type: object
+      additionalProperties: false
+      properties:
+        id: {type: string, format: uuid}
+        firstChargeId: {type: string, format: uuid}
+        secondChargeId: {type: string, format: uuid}
+        amountMinor: {type: integer, format: int64, minimum: 1, maximum: 9223372036854775807}
+        sequence: {type: integer, format: int64, minimum: 1, maximum: 9223372036854775807}
+        reversedByEventId: {type: string, format: uuid, nullable: true}
+      required: [id, firstChargeId, secondChargeId, amountMinor, sequence, reversedByEventId]
+
+    DebtPair:
+      type: object
+      additionalProperties: false
+      properties:
+        firstUserId: {type: string, format: uuid}
+        secondUserId: {type: string, format: uuid}
+        debtorUserId: {type: string, format: uuid, nullable: true}
+        creditorUserId: {type: string, format: uuid, nullable: true}
+        amountMinor: {type: integer, format: int64, minimum: 0, maximum: 9223372036854775807}
+      required: [firstUserId, secondUserId, debtorUserId, creditorUserId, amountMinor]
+      description: >-
+        Серверный нетто-долг пары. При нуле debtorUserId и creditorUserId равны null. Не принимается
+        во входных командах.
+      oneOf:
+        - type: object
+          properties:
+            amountMinor: {type: integer, enum: [0]}
+            debtorUserId: {type: string, nullable: true, enum: [null]}
+            creditorUserId: {type: string, nullable: true, enum: [null]}
+          required: [amountMinor, debtorUserId, creditorUserId]
+        - type: object
+          properties:
+            amountMinor: {type: integer, format: int64, minimum: 1, maximum: 9223372036854775807}
+            debtorUserId: {type: string, format: uuid}
+            creditorUserId: {type: string, format: uuid}
+          required: [amountMinor, debtorUserId, creditorUserId]
+
+    DebtDetails:
+      type: object
+      additionalProperties: false
+      properties:
+        balance: {$ref: '#/components/schemas/DebtPair'}
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/ChargeDetail'}
+        nextOffset: {type: integer, format: int32, minimum: 0, maximum: 2147483647, nullable: true}
+        asOf: {type: string, format: date-time}
+      required: [balance, items, nextOffset, asOf]
+      description: >-
+        Страница начислений по обеим сторонам пары, sequence ASC. Баланс рассчитан по всей паре,
+        независимо от страницы. Каждый элемент содержит источник, погашения и взаимозачёты.
+
+    Buyout:
+      type: object
+      additionalProperties: false
+      properties:
+        id: {type: string, format: uuid}
+        groupId: {type: string, format: uuid}
+        sourcePeriodId: {type: string, format: uuid}
+        sellerUserId:
+          description: >-
+            Владелец исходного периода на момент предложения; не меняется после закрытия периода.
+          readOnly: true
+          type: string
+          format: uuid
+        buyerUserId: {type: string, format: uuid}
+        agreedQuantity: {type: integer, format: int64, minimum: 1, maximum: 9223372036854775807}
+        priceMinor: {type: integer, format: int64, minimum: 0, maximum: 9223372036854775807}
+        newMode: {$ref: '#/components/schemas/SplitMode'}
+        participantUserIds:
+          type: array
+          items: {type: string, format: uuid}
+          uniqueItems: true
+        state:
+          type: string
+          enum: [PROPOSED, ACCEPTED, PAYMENT_MARKED, PAYMENT_REJECTED, COMPLETED, REJECTED, STALE, CANCELLED]
+        version:
+          type: integer
+          format: int64
+          minimum: 1
+          maximum: 9223372036854775807
+          description: Версия предложения выкупа увеличивается при переходе состояния.
+        transferId: {type: string, format: uuid, nullable: true}
+        createdAt: {type: string, format: date-time}
+        updatedAt: {type: string, format: date-time}
+      required:
+        - id
+        - groupId
+        - sourcePeriodId
+        - sellerUserId
+        - buyerUserId
+        - agreedQuantity
+        - priceMinor
+        - newMode
+        - participantUserIds
+        - state
+        - version
+        - transferId
+        - createdAt
+        - updatedAt
+      allOf:
+        - oneOf:
+            - type: object
+              properties:
+                state: {type: string, enum: [COMPLETED]}
+                transferId: {type: string, format: uuid}
+              required: [state, transferId]
+            - type: object
+              properties:
+                state:
+                  type: string
+                  enum: [PROPOSED, ACCEPTED, PAYMENT_MARKED, PAYMENT_REJECTED, REJECTED, STALE, CANCELLED]
+                transferId: {type: string, nullable: true, enum: [null]}
+              required: [state, transferId]
+        - oneOf:
+            - type: object
+              properties:
+                newMode: {type: string, enum: [EQUAL]}
+                participantUserIds:
+                  type: array
+                  items: {type: string, format: uuid}
+                  minItems: 1
+                  uniqueItems: true
+              required: [newMode, participantUserIds]
+            - type: object
+              properties:
+                newMode: {type: string, enum: [PERSONAL, BY_CONSUMPTION]}
+                participantUserIds:
+                  type: array
+                  items: {type: string, format: uuid}
+                  maxItems: 0
+              required: [newMode, participantUserIds]
+
+    Transfer:
+      type: object
+      additionalProperties: false
+      properties:
+        id: {type: string, format: uuid}
+        sourcePeriodId: {type: string, format: uuid}
+        targetPeriodId: {type: string, format: uuid}
+        buyoutId: {type: string, format: uuid, nullable: true}
+        kind: {type: string, enum: [BUYOUT, GIVE_TO_GROUP]}
+        quantity: {type: integer, format: int64, minimum: 1, maximum: 9223372036854775807}
+        sourceCostMinor: {type: integer, format: int64, minimum: 0, maximum: 9223372036854775807}
+        priceMinor: {type: integer, format: int64, minimum: 0, maximum: 9223372036854775807}
+        createdAt: {type: string, format: date-time}
+      required: [id, sourcePeriodId, targetPeriodId, buyoutId, kind, quantity, sourceCostMinor, priceMinor, createdAt]
+      oneOf:
+        - type: object
+          properties:
+            kind: {type: string, enum: [BUYOUT]}
+            buyoutId: {type: string, format: uuid}
+          required: [kind, buyoutId]
+        - type: object
+          properties:
+            kind: {type: string, enum: [GIVE_TO_GROUP]}
+            buyoutId: {type: string, nullable: true, enum: [null]}
+            priceMinor: {type: integer, enum: [0]}
+          required: [kind, buyoutId, priceMinor]
+
+    Disposition:
+      type: object
+      additionalProperties: false
+      properties:
+        id: {type: string, format: uuid}
+        periodId: {type: string, format: uuid}
+        authorUserId: {type: string, format: uuid}
+        kind: {type: string, enum: [DISCARD, TAKE, GIVE_TO_GROUP, BUYOUT_TRANSFER]}
+        quantity: {$ref: '#/components/schemas/Quantity'}
+        costMinor: {$ref: '#/components/schemas/MoneyMinor'}
+        reason: {type: string, nullable: true}
+        createdAt: {type: string, format: date-time}
+      required: [id, periodId, authorUserId, kind, quantity, costMinor, reason, createdAt]
+
+    HistoryEvent:
+      type: object
+      additionalProperties: false
+      properties:
+        id: {type: string, format: uuid}
+        actorUserId: {type: string, format: uuid}
+        kind: {type: string}
+        sequence: {type: integer, format: int64, minimum: 1, maximum: 9223372036854775807}
+        resourceType: {type: string}
+        resourceId: {type: string, format: uuid}
+        quantity: {type: integer, format: int64, minimum: 0, maximum: 9223372036854775807, nullable: true}
+        amountMinor: {type: integer, format: int64, minimum: 0, maximum: 9223372036854775807, nullable: true}
+        beforeVersion: {type: integer, format: int64, minimum: 1, maximum: 9223372036854775807, nullable: true}
+        afterVersion: {type: integer, format: int64, minimum: 1, maximum: 9223372036854775807, nullable: true}
+        relatedIds:
+          type: array
+          items: {type: string, format: uuid}
+        reason: {type: string, nullable: true}
+        createdAt: {type: string, format: date-time}
+        details:
+          oneOf:
+            - {$ref: '#/components/schemas/StockHistoryDetails'}
+            - {$ref: '#/components/schemas/PurchaseHistoryDetails'}
+            - {$ref: '#/components/schemas/DebtHistoryDetails'}
+            - {$ref: '#/components/schemas/BuyoutHistoryDetails'}
+            - {$ref: '#/components/schemas/GroupHistoryDetails'}
+      required: [id, actorUserId, kind, sequence, resourceType, resourceId, quantity, amountMinor, beforeVersion, afterVersion,
+        relatedIds, reason, createdAt, details]
+      description: >-
+        Данные истории и подробностей операции. beforeVersion/afterVersion относятся к партии или
+        запросу; для остальных объектов равны null. Секреты в истории не возвращаются.
+
+    InventoryBlocker:
+      type: object
+      additionalProperties: false
+      properties:
+        lotId: {type: string, format: uuid}
+        periodId: {type: string, format: uuid}
+        ownerUserId: {type: string, format: uuid, nullable: true}
+        remainingQuantity: {type: integer, format: int64, minimum: 1, maximum: 9223372036854775807}
+        ownerKind: {type: string, enum: [USER, GROUP]}
+      required: [lotId, periodId, ownerUserId, remainingQuantity, ownerKind]
+
+    ExitConditions:
+      type: object
+      additionalProperties: false
+      properties:
+        canLeave: {type: boolean}
+        debtPairs:
+          type: array
+          items: {$ref: '#/components/schemas/DebtPair'}
+        ownedRemainders:
+          type: array
+          items: {$ref: '#/components/schemas/InventoryBlocker'}
+        adminTransferRequired: {type: boolean}
+        pendingRequests: {type: integer, format: int64, minimum: 0, maximum: 9223372036854775807}
+      required: [canLeave, debtPairs, ownedRemainders, adminTransferRequired, pendingRequests]
+      description: >-
+        Ожидающие запросы показаны информационно и сами по себе не являются блокировкой;
+        непогашенный долг, свои остатки и передача администратора проверяются отдельно.
+
+    CatalogProduct:
+      type: object
+      additionalProperties: false
+      properties:
+        barcode: {type: string}
+        name: {type: string}
+        source: {type: string, enum: [OPEN_FOOD_FACTS]}
+        fetchedAt: {type: string, format: date-time}
+      required: [barcode, name, source, fetchedAt]
+
+    Invitation:
+      type: object
+      additionalProperties: false
+      properties:
+        code: {type: string}
+      required: [code]
+      description: Только действующий администратор. Новый код атомарно заменяет предыдущий.
+
+    ConsumedResult:
+      type: object
+      additionalProperties: false
+      properties:
+        consumption: {$ref: '#/components/schemas/Consumption'}
+        period: {$ref: '#/components/schemas/Period'}
+        charges:
+          type: array
+          items: {$ref: '#/components/schemas/Charge'}
+        asOf: {type: string, format: date-time}
+      required: [consumption, period, charges, asOf]
+
+    CancellationResult:
+      type: object
+      additionalProperties: false
+      properties:
+        cancellation: {$ref: '#/components/schemas/Cancellation'}
+        period: {$ref: '#/components/schemas/Period'}
+        voidedChargeIds:
+          type: array
+          items: {type: string, format: uuid}
+        reversedOffsetIds:
+          type: array
+          items: {type: string, format: uuid}
+        asOf: {type: string, format: date-time}
+      required: [cancellation, period, voidedChargeIds, reversedOffsetIds, asOf]
+
+    BuyoutResult:
+      type: object
+      additionalProperties: false
+      properties:
+        buyout: {$ref: '#/components/schemas/Buyout'}
+        transfer:
+          oneOf:
+            - {$ref: '#/components/schemas/Transfer'}
+            - {type: object, nullable: true, enum: [null]}
+        period: {$ref: '#/components/schemas/NullablePeriod'}
+        asOf: {type: string, format: date-time}
+      required: [buyout, transfer, period, asOf]
+      description: >-
+        Для COMPLETED transfer и period заданы; для остальных действий null. period — новый целевой
+        период.
+
+    DispositionResult:
+      type: object
+      additionalProperties: false
+      properties:
+        disposition: {$ref: '#/components/schemas/Disposition'}
+        period: {$ref: '#/components/schemas/Period'}
+        transfer:
+          type: object
+          additionalProperties: false
+          properties:
+            id: {type: string, format: uuid}
+            sourcePeriodId: {type: string, format: uuid}
+            targetPeriodId: {type: string, format: uuid}
+          required: [id, sourcePeriodId, targetPeriodId]
+          nullable: true
+        asOf: {type: string, format: date-time}
+      required: [disposition, period, transfer, asOf]
+
+    GroupPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/Group'}
+        asOf: {type: string, format: date-time}
+        nextOffset: {type: integer, format: int32, minimum: 0, maximum: 2147483647, nullable: true}
+      required: [items, nextOffset, asOf]
+
+    MembershipPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/Membership'}
+        asOf: {type: string, format: date-time}
+        nextOffset: {type: integer, format: int32, minimum: 0, maximum: 2147483647, nullable: true}
+      required: [items, nextOffset, asOf]
+
+    PurchaseLotPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/PurchaseLot'}
+        asOf: {type: string, format: date-time}
+        nextOffset: {type: integer, format: int32, minimum: 0, maximum: 2147483647, nullable: true}
+      required: [items, nextOffset, asOf]
+
+    BuyoutPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/Buyout'}
+        asOf: {type: string, format: date-time}
+        nextOffset: {type: integer, format: int32, minimum: 0, maximum: 2147483647, nullable: true}
+      required: [items, nextOffset, asOf]
+
+    HistoryEventPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/HistoryEvent'}
+        asOf: {type: string, format: date-time}
+        nextOffset: {type: integer, format: int32, minimum: 0, maximum: 2147483647, nullable: true}
+      required: [items, nextOffset, asOf]
+
+    DebtPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/DebtPair'}
+        asOf: {type: string, format: date-time}
+        nextOffset: {type: integer, format: int32, minimum: 0, maximum: 2147483647, nullable: true}
+      required: [items, nextOffset, asOf]
+
+    RegisterRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        email: {type: string, format: email, maxLength: 254}
+        displayName: {type: string, minLength: 1, maxLength: 80}
+        password: {type: string, minLength: 12, maxLength: 128, format: password}
+      required: [email, displayName, password]
+
+    LoginRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        email: {type: string, format: email, maxLength: 254}
+        password: {type: string, minLength: 1, maxLength: 128, format: password}
+      required: [email, password]
+
+    RefreshRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        refreshToken: {type: string, minLength: 32, maxLength: 256}
+      required: [refreshToken]
+
+    PasswordResetRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        email: {type: string, format: email, maxLength: 254}
+      required: [email]
+
+    PasswordResetComplete:
+      type: object
+      additionalProperties: false
+      properties:
+        token: {type: string, minLength: 32, maxLength: 256}
+        newPassword: {type: string, minLength: 12, maxLength: 128, format: password}
+      required: [token, newPassword]
+
+    TokenPair:
+      type: object
+      additionalProperties: false
+      properties:
+        accessToken: {type: string}
+        refreshToken: {type: string}
+        tokenType: {type: string, enum: [Bearer]}
+        expiresIn: {type: integer, format: int64, minimum: 1, maximum: 9223372036854775807}
+        user: {$ref: '#/components/schemas/User'}
+      required: [accessToken, refreshToken, tokenType, expiresIn, user]
+
+    Accepted:
+      type: object
+      additionalProperties: false
+      properties:
+        message: {type: string}
+      required: [message]
+
+    GroupCreate:
+      type: object
+      additionalProperties: false
+      properties:
+        name: {type: string, minLength: 1, maxLength: 100}
+      required: [name]
+
+    JoinRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        code: {type: string, minLength: 8, maxLength: 64}
+      required: [code]
+
+    AdminTransfer:
+      type: object
+      additionalProperties: false
+      properties:
+        targetUserId: {type: string, format: uuid}
+      required: [targetUserId]
+      description: Передача роли другому действующему участнику.
+
+    PurchaseCreate:
+      type: object
+      additionalProperties: false
+      properties:
+        name: {type: string, minLength: 1, maxLength: 160}
+        unit: {$ref: '#/components/schemas/Unit'}
+        barcode: {type: string, pattern: '^[0-9]{8,14}$', nullable: true}
+        quantity: {type: integer, format: int64, minimum: 1, maximum: 9223372036854775807}
+        totalCostMinor: {type: integer, format: int64, minimum: 0, maximum: 9223372036854775807}
+        purchaseDate: {type: string, format: date}
+        payerUserId: {type: string, format: uuid}
+        mode: {type: string, enum: [PERSONAL, EQUAL, BY_CONSUMPTION]}
+        participantUserIds:
+          type: array
+          items: {type: string, format: uuid}
+          minItems: 1
+          uniqueItems: true
+          description: >-
+            Непустой список уникальных участников; обязателен для EQUAL и запрещён для других
+            режимов.
+      required: [name, unit, quantity, totalCostMinor, purchaseDate, payerUserId, mode]
+      oneOf:
+        - properties:
+            mode: {enum: [EQUAL], type: string}
+          required: [participantUserIds]
+          type: object
+        - properties:
+            mode: {enum: [PERSONAL, BY_CONSUMPTION], type: string}
+          not: {required: [participantUserIds]}
+          type: object
+      description: >-
+        Входная стоимость — цена покупки целиком; доли и долги рассчитывает сервер. Для EQUAL
+        обязателен непустой список выбранных действующих участников; в других режимах это поле
+        запрещено.
+
+    PurchaseMetadataChange:
+      type: object
+      additionalProperties: false
+      properties:
+        changeKind: {type: string, enum: [METADATA]}
+        expectedVersion:
+          type: integer
+          format: int64
+          minimum: 1
+          maximum: 9223372036854775807
+          description: Последняя прочитанная версия изменяемого объекта.
+        name: {type: string, minLength: 1, maxLength: 160}
+        barcode: {type: string, pattern: '^[0-9]{8,14}$', nullable: true}
+        purchaseDate: {type: string, format: date}
+      required: [changeKind, expectedVersion]
+      description: >-
+        Не менее одного из name/barcode/purchaseDate. Только плательщик; ранее возникшие
+        обязательства не пересчитываются.
+      minProperties: 3
+
+    PurchaseUpdate:
+      oneOf:
+        - {$ref: '#/components/schemas/PurchaseMetadataChange'}
+        - {$ref: '#/components/schemas/PurchaseFinancialChange'}
+      description: >-
+        Финансовая коррекция допускается только по правилам операции PATCH; метаданные не меняют
+        обязательства.
+
+    ConsumptionCreate:
+      type: object
+      additionalProperties: false
+      properties:
+        periodId: {type: string, format: uuid}
+        quantity: {$ref: '#/components/schemas/Quantity'}
+      required: [periodId, quantity]
+      description: >-
+        periodId — ожидаемый текущий период. Автор определяется JWT, стоимость — сервером.
+        Проверяется фактический остаток, а не версия партии.
+
+    CancellationCreate:
+      type: object
+      additionalProperties: false
+      properties:
+        reason: {type: string, minLength: 1, maxLength: 500}
+      required: [reason]
+
+    DispositionCreate:
+      type: object
+      additionalProperties: false
+      properties:
+        periodId: {type: string, format: uuid}
+        kind: {type: string, enum: [TAKE, DISCARD, GIVE_TO_GROUP]}
+        reason: {type: string, maxLength: 500}
+        quantity: {$ref: '#/components/schemas/Quantity'}
+      required: [periodId, kind]
+      oneOf:
+        - properties:
+            kind: {enum: [DISCARD], type: string}
+          required: [quantity]
+          type: object
+        - properties:
+            kind: {enum: [TAKE, GIVE_TO_GROUP], type: string}
+          not: {required: [quantity]}
+          type: object
+      description: >-
+        TAKE и GIVE_TO_GROUP всегда выводят весь текущий остаток; количество для них не принимается.
+        BUYOUT создаётся только внутренне при завершении выкупа.
+
+    BuyoutCreate:
+      type: object
+      additionalProperties: false
+      properties:
+        sourcePeriodId: {type: string, format: uuid}
+        expectedOwnerUserId: {type: string, format: uuid}
+        expectedRemainingQuantity: {type: integer, format: int64, minimum: 1, maximum: 9223372036854775807}
+        priceMinor: {type: integer, format: int64, minimum: 0, maximum: 9223372036854775807}
+        newMode: {type: string, enum: [PERSONAL, EQUAL, BY_CONSUMPTION]}
+        participantUserIds:
+          type: array
+          items: {type: string, format: uuid}
+          minItems: 1
+          uniqueItems: true
+          description: >-
+            Непустой список уникальных участников; обязателен для EQUAL и запрещён для других
+            режимов.
+      required: [sourcePeriodId, expectedOwnerUserId, expectedRemainingQuantity, priceMinor, newMode]
+      oneOf:
+        - properties:
+            newMode: {enum: [EQUAL], type: string}
+          required: [participantUserIds]
+          type: object
+        - properties:
+            newMode: {enum: [PERSONAL, BY_CONSUMPTION], type: string}
+          not: {required: [participantUserIds]}
+          type: object
+      description: >-
+        expectedRemainingQuantity должна точно совпасть со всем серверным остатком, это проверка
+        актуальности предложения, а не выбор части. Частичного выкупа нет. Новые условия действуют
+        только после подтверждения продавцом.
+
+    FieldError:
+      type: object
+      additionalProperties: false
+      properties:
+        field: {type: string}
+        reason: {type: string}
+      required: [field, reason]
+
+    ConflictState:
+      type: object
+      additionalProperties: false
+      properties:
+        resourceId: {type: string, format: uuid}
+        state: {type: string}
+        currentQuantity: {type: integer, format: int64, minimum: 0, maximum: 9223372036854775807}
+        currentVersion: {type: integer, format: int64, minimum: 1, maximum: 9223372036854775807}
+        currentDebtMinor: {type: integer, format: int64, minimum: 0, maximum: 9223372036854775807}
+      required: [resourceId]
+
+    Error:
+      type: object
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+          enum:
+            - ADMIN_TRANSFER_REQUIRED
+            - CANCELLATION_FORBIDDEN
+            - CATALOG_NOT_FOUND
+            - COST_ALLOCATION_CONFLICT
+            - DEBTS_NOT_SETTLED
+            - DEBT_CHANGED
+            - DELETE_FORBIDDEN
+            - EDIT_FORBIDDEN
+            - EMAIL_EXISTS
+            - FORBIDDEN
+            - FORMER_MEMBER_RESTORATION
+            - IDEMPOTENCY_CONFLICT
+            - IDEMPOTENCY_IN_PROGRESS
+            - IDEMPOTENCY_KEY_REQUIRED
+            - INSUFFICIENT_STOCK
+            - INTEGER_OVERFLOW
+            - INTERNAL_ERROR
+            - INVALID_CREDENTIALS
+            - INVALID_INVITATION
+            - INVALID_REFRESH_TOKEN
+            - INVALID_RESET_TOKEN
+            - INVALID_STATE
+            - MALFORMED_JSON
+            - NOT_FOUND
+            - PAYLOAD_TOO_LARGE
+            - PERIOD_CHANGED
+            - RATE_LIMITED
+            - STALE_REQUEST
+            - STOCK_NOT_RESOLVED
+            - UNAUTHENTICATED
+            - UNSUPPORTED_MEDIA_TYPE
+            - UPSTREAM_TIMEOUT
+            - UPSTREAM_UNAVAILABLE
+            - VALIDATION_ERROR
+            - VERSION_CONFLICT
+        message: {type: string}
+        traceId: {type: string, format: uuid}
+        fields:
+          type: array
+          items: {$ref: '#/components/schemas/FieldError'}
+        current: {$ref: '#/components/schemas/ConflictState'}
+      required: [code, message, traceId]
+
+    SplitShare:
+      type: object
+      additionalProperties: false
+      properties:
+        userId: {type: string, format: uuid}
+        amountMinor: {$ref: '#/components/schemas/MoneyMinor'}
+        roundingOrder: {type: integer, format: int32, minimum: 0, maximum: 2147483647}
+      required: [userId, amountMinor, roundingOrder]
+
+    GroupDetails:
+      type: object
+      additionalProperties: false
+      properties:
+        id: {type: string, format: uuid}
+        name: {type: string}
+        currencyCode: {type: string, pattern: '^[A-Z]{3}$'}
+        myRole: {type: string, enum: [MEMBER, ADMIN]}
+        createdAt: {type: string, format: date-time}
+        invitationCode:
+          type: string
+          nullable: true
+          description: >-
+            Текущий случайный код только для ADMIN, для MEMBER — null. Не включается в список групп.
+      required: [id, name, currencyCode, myRole, createdAt, invitationCode]
+
+    DebtOperation:
+      type: object
+      additionalProperties: false
+      properties:
+        id: {type: string, format: uuid}
+        groupId: {type: string, format: uuid}
+        kind: {type: string, enum: [REPAYMENT, FORGIVENESS]}
+        debtorUserId: {type: string, format: uuid}
+        creditorUserId: {type: string, format: uuid}
+        initiatorUserId: {type: string, format: uuid}
+        amountMinor: {$ref: '#/components/schemas/PositiveMoneyMinor'}
+        state: {type: string, enum: [PENDING, CONFIRMED, REJECTED, STALE, CANCELLED]}
+        version:
+          type: integer
+          format: int64
+          minimum: 1
+          maximum: 9223372036854775807
+          description: Версия долговой операции увеличивается при переходе состояния.
+        createdAt: {type: string, format: date-time}
+        resolvedAt: {type: string, format: date-time, nullable: true}
+      required: [id, groupId, kind, debtorUserId, creditorUserId, initiatorUserId, amountMinor, state, version, createdAt,
+        resolvedAt]
+      description: >-
+        REPAYMENT и просьба о FORGIVENESS создаются должником в PENDING. Прощение по инициативе
+        кредитора сразу CONFIRMED. Только кредитор принимает решение; CONFIRMED неизменна.
+        Исторические ссылки сохраняются после выхода.
+      allOf:
+        - oneOf:
+            - type: object
+              properties:
+                kind: {type: string, enum: [REPAYMENT]}
+                state: {type: string, enum: [PENDING, CONFIRMED, REJECTED, CANCELLED]}
+              required: [kind, state]
+            - type: object
+              properties:
+                kind: {type: string, enum: [FORGIVENESS]}
+                state: {type: string, enum: [PENDING, CONFIRMED, REJECTED, STALE, CANCELLED]}
+              required: [kind, state]
+      oneOf:
+        - type: object
+          properties:
+            state: {type: string, enum: [PENDING]}
+            resolvedAt: {type: string, nullable: true, enum: [null]}
+          required: [state, resolvedAt]
+        - type: object
+          properties:
+            state: {type: string, enum: [CONFIRMED, REJECTED, STALE, CANCELLED]}
+            resolvedAt: {type: string, format: date-time}
+          required: [state, resolvedAt]
+
+    DebtOperationCreate:
+      type: object
+      additionalProperties: false
+      properties:
+        kind: {type: string, enum: [REPAYMENT, FORGIVENESS]}
+        debtorUserId: {type: string, format: uuid}
+        creditorUserId: {type: string, format: uuid}
+        amountMinor: {$ref: '#/components/schemas/PositiveMoneyMinor'}
+      required: [kind, debtorUserId, creditorUserId, amountMinor]
+      description: >-
+        Автор определяется JWT и должен быть одной из сторон. REPAYMENT разрешён только должнику.
+        Инициатива кредитора в FORGIVENESS сразу подтверждает прощение; инициатива должника создаёт
+        запрос. Обе стороны — разные действующие пользователи этой группы; сумма не превышает
+        текущий долг.
+
+    DebtDecision:
+      type: object
+      additionalProperties: false
+      properties:
+        decision: {type: string, enum: [CONFIRM, REJECT]}
+        expectedVersion:
+          type: integer
+          format: int64
+          minimum: 1
+          maximum: 9223372036854775807
+          description: Последняя прочитанная версия изменяемого объекта.
+        reason: {type: string, minLength: 1, maxLength: 500}
+      required: [decision, expectedVersion]
+
+    DebtOperationPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/DebtOperation'}
+        nextOffset: {type: integer, format: int32, minimum: 0, maximum: 2147483647, nullable: true}
+        asOf: {type: string, format: date-time}
+      required: [items, nextOffset, asOf]
+
+    DebtOperationResult:
+      type: object
+      additionalProperties: false
+      properties:
+        operation: {$ref: '#/components/schemas/DebtOperation'}
+        allocations:
+          type: array
+          items: {$ref: '#/components/schemas/Allocation'}
+        balance: {$ref: '#/components/schemas/DebtPair'}
+        asOf: {type: string, format: date-time}
+      required: [operation, allocations, balance, asOf]
+      description: >-
+        PENDING/REJECTED/STALE/CANCELLED не имеют allocations. CONFIRMED имеет FIFO-связи суммой
+        amountMinor. Баланс относится к одному снимку чтения.
+
+    ChargeSource:
+      type: object
+      additionalProperties: false
+      properties:
+        lotId: {type: string, format: uuid}
+        name: {type: string}
+        purchaseDate: {type: string, format: date}
+        mode: {$ref: '#/components/schemas/SplitMode'}
+      required: [lotId, name, purchaseDate, mode]
+
+    DebtSettlement:
+      type: object
+      additionalProperties: false
+      properties:
+        allocation: {$ref: '#/components/schemas/Allocation'}
+        operation: {$ref: '#/components/schemas/DebtOperation'}
+      required: [allocation, operation]
+
+    DebtOffset:
+      type: object
+      additionalProperties: false
+      properties:
+        offset: {$ref: '#/components/schemas/Offset'}
+        counterCharge: {$ref: '#/components/schemas/Charge'}
+        counterSource: {$ref: '#/components/schemas/ChargeSource'}
+      required: [offset, counterCharge, counterSource]
+
+    ChargeDetail:
+      type: object
+      additionalProperties: false
+      properties:
+        charge: {$ref: '#/components/schemas/Charge'}
+        source: {$ref: '#/components/schemas/ChargeSource'}
+        settlements:
+          type: array
+          items: {$ref: '#/components/schemas/DebtSettlement'}
+        offsets:
+          type: array
+          items: {$ref: '#/components/schemas/DebtOffset'}
+      required: [charge, source, settlements, offsets]
+      description: >-
+        Все сохранённые погашения и зачёты этого начисления, включая отменённые зачёты. Данные
+        встречного начисления включены, даже если оно на другой странице.
+
+    BuyoutAction:
+      type: object
+      additionalProperties: false
+      properties:
+        action: {type: string, enum: [ACCEPT, REJECT, MARK_PAID, REJECT_PAYMENT, CONFIRM_PAYMENT]}
+        expectedVersion:
+          type: integer
+          format: int64
+          minimum: 1
+          maximum: 9223372036854775807
+          description: Последняя прочитанная версия изменяемого объекта.
+      required: [action, expectedVersion]
+
+    StockOperation:
+      type: object
+      additionalProperties: false
+      properties:
+        id: {type: string, format: uuid}
+        periodId: {type: string, format: uuid}
+        kind: {type: string, enum: [CONSUME, CANCEL, DISCARD, TAKE, GIVE_TO_GROUP, BUYOUT]}
+        authorUserId: {type: string, format: uuid}
+        quantity: {$ref: '#/components/schemas/Quantity'}
+        costMinor: {$ref: '#/components/schemas/MoneyMinor'}
+        reason: {type: string, nullable: true, maxLength: 500}
+        cancelOfId: {type: string, format: uuid, nullable: true}
+        targetPeriodId: {type: string, format: uuid, nullable: true}
+        buyoutId: {type: string, format: uuid, nullable: true}
+        cancellationId: {type: string, format: uuid, nullable: true}
+        createdAt: {type: string, format: date-time}
+      required: [id, periodId, kind, authorUserId, quantity, costMinor, reason, cancelOfId, targetPeriodId, buyoutId, cancellationId,
+        createdAt]
+      description: >-
+        CANCEL ссылается на исходное CONSUME через cancelOfId; у отменённого CONSUME задан
+        cancellationId. Передача содержит targetPeriodId, BUYOUT — также buyoutId. Неприменимые
+        ссылки равны null. Цена выкупа указана в Buyout.
+
+    StockHistoryDetails:
+      type: object
+      additionalProperties: false
+      properties:
+        type: {type: string, enum: [STOCK]}
+        operation: {$ref: '#/components/schemas/StockOperation'}
+        period: {$ref: '#/components/schemas/Period'}
+        targetPeriod: {$ref: '#/components/schemas/NullablePeriod'}
+        lotId: {type: string, format: uuid}
+        name: {type: string}
+      required: [type, operation, period, targetPeriod, lotId, name]
+
+    PurchaseHistoryDetails:
+      type: object
+      additionalProperties: false
+      properties:
+        type: {type: string, enum: [PURCHASE]}
+        purchase: {$ref: '#/components/schemas/PurchaseLot'}
+        previous:
+          oneOf:
+            - {$ref: '#/components/schemas/PurchaseLot'}
+            - {type: object, nullable: true, enum: [null]}
+      required: [type, purchase, previous]
+      description: >-
+        Снимки до и после изменения; previous=null при создании. Не пересчитывают старые
+        обязательства.
+
+    DebtHistoryDetails:
+      type: object
+      additionalProperties: false
+      properties:
+        type: {type: string, enum: [DEBT]}
+        operation: {$ref: '#/components/schemas/DebtOperation'}
+      required: [type, operation]
+
+    BuyoutHistoryDetails:
+      type: object
+      additionalProperties: false
+      properties:
+        type: {type: string, enum: [BUYOUT]}
+        buyout: {$ref: '#/components/schemas/Buyout'}
+      required: [type, buyout]
+
+    GroupHistoryDetails:
+      type: object
+      additionalProperties: false
+      properties:
+        type: {type: string, enum: [GROUP]}
+        targetUserId: {type: string, format: uuid}
+        beforeRole: {type: string, enum: [MEMBER, ADMIN]}
+        afterRole: {type: string, enum: [MEMBER, ADMIN]}
+        name: {type: string, maxLength: 100}
+      required: [type]
+      description: >-
+        Без кодов приглашения. Пользователь и роли присутствуют при соответствующем действии.
+
+    PurchaseFinancialChange:
+      type: object
+      additionalProperties: false
+      properties:
+        changeKind: {type: string, enum: [FINANCIAL]}
+        expectedVersion:
+          type: integer
+          format: int64
+          minimum: 1
+          maximum: 9223372036854775807
+          description: Последняя прочитанная версия изменяемого объекта.
+        quantity: {type: integer, format: int64, minimum: 1, maximum: 9223372036854775807}
+        totalCostMinor: {type: integer, format: int64, minimum: 0, maximum: 9223372036854775807}
+        mode: {type: string, enum: [PERSONAL, EQUAL, BY_CONSUMPTION]}
+        participantUserIds:
+          type: array
+          items: {type: string, format: uuid}
+          minItems: 1
+          uniqueItems: true
+          description: >-
+            Непустой список уникальных участников; обязателен для EQUAL и запрещён для других
+            режимов.
+      required: [changeKind, expectedVersion, quantity, totalCostMinor, mode]
+      oneOf:
+        - properties:
+            mode: {enum: [EQUAL], type: string}
+          required: [participantUserIds]
+          type: object
+        - properties:
+            mode: {enum: [PERSONAL, BY_CONSUMPTION], type: string}
+          not: {required: [participantUserIds]}
+          type: object
+      description: Финансовая коррекция покупки. Список участников обязателен только для EQUAL.
