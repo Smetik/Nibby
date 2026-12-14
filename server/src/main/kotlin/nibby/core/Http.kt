@@ -46,7 +46,7 @@ suspend fun ApplicationCall.input(vararg allowed: String): JsonObject {
     if (!request.contentType().match(ContentType.Application.Json))
         fail(415, "UNSUPPORTED_MEDIA_TYPE", "Ожидается application/json.")
     val limit = 64 * 1024
-    val bytes = receiveChannel().readRemaining((limit + 1).toLong()).readByteArray()
+    val bytes = receiveChannel().readBuffer((limit + 1).toLong()).readByteArray()
     if (bytes.size > limit) fail(413, "PAYLOAD_TOO_LARGE", "Запрос слишком большой.")
     val value = try {
         Json.parseToJsonElement(bytes.decodeToString(throwOnInvalidSequence = true))

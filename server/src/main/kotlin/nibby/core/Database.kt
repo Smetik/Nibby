@@ -112,7 +112,7 @@ class Tx(private val connection: Connection) {
 
 
     fun member(group: UUID, user: UUID, lock: Boolean): Member {
-        if (lock) query("SELECT id FROM households WHERE id=? FOR UPDATE", group) { }.singleOrNull() ?: notFound()
+        if (lock && query("SELECT id FROM households WHERE id=? FOR UPDATE", group) { }.size != 1) notFound()
         return query("SELECT id,role FROM memberships WHERE group_id=? AND user_id=? AND state='ACTIVE'", group, user) {
             Member(it.getObject(1, UUID::class.java), user, it.getString(2))
         }.singleOrNull()?.also { scope(group) } ?: notFound()
