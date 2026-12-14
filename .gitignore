@@ -13,3 +13,8 @@ build/
 *.log
 ~$*.docx
 *.drawio.bkp
+
+local.properties
+.android/
+*.jks
+*.keystore
