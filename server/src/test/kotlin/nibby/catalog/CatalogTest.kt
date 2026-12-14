@@ -90,7 +90,7 @@ class CatalogTest {
                 val body = """{"product":{"product_name":"Milk"}}""".toByteArray()
                 it.sendResponseHeaders(if (validAgent) 200 else 400, body.size.toLong())
                 if (barcode == "12345679") Thread.sleep(950)
-                runCatching { it.responseBody.write(body) }
+                val _ = runCatching { it.responseBody.write(body) }
             }
         }
         server.start()

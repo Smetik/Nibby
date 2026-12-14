@@ -135,4 +135,4 @@ internal fun Application.nibbyModule(
     }
 }
 
-private const val defaultCatalogAgent = "Nibby/1.0 (https://gitlab.ngknn.ru/Programmers/31p2025/nibby)"
+private const val defaultCatalogAgent = "Nibby/1.0 (https://github.com/Smetik/Nibby)"
