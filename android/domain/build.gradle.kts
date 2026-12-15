@@ -1,3 +1,5 @@
+import kotlinx.kover.gradle.plugin.dsl.AggregationType
+import kotlinx.kover.gradle.plugin.dsl.CoverageUnit
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -26,4 +28,14 @@ dependencies {
     api(libs.kotlinx.coroutines.core)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+}
+
+kover {
+    reports {
+        verify {
+            rule {
+                minBound(80, CoverageUnit.LINE, AggregationType.COVERED_PERCENTAGE)
+            }
+        }
+    }
 }
