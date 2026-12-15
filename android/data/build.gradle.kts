@@ -7,6 +7,11 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.room)
+}
+
+room {
+    schemaDirectory("$projectDir/schemas")
 }
 
 val productionApi = "https://nibby-api.onrender.com/api/v1/"
@@ -40,6 +45,8 @@ android {
         buildConfig = true
     }
 
+    sourceSets["androidTest"].assets.srcDir("schemas")
+
     buildTypes {
         debug {
             buildConfigField("String", "API_BASE_URL", "\"$debugApi\"")
@@ -72,12 +79,18 @@ dependencies {
     implementation(libs.retrofit)
     implementation(libs.retrofit.serialization)
     implementation(libs.okhttp)
+    implementation(libs.room.runtime)
+    implementation(libs.room.ktx)
+    implementation(libs.datastore.preferences)
+    ksp(libs.room.compiler)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.okhttp.mockwebserver)
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.room.testing)
+    androidTestImplementation(libs.okhttp.mockwebserver)
 }
 
 val localNetworkTests = providers.environmentVariable("NIBBY_LOCAL_NETWORK_TESTS").orElse("0")
