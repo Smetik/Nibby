@@ -47,7 +47,7 @@ jobs:
           ./gradlew --no-daemon --continue
           :app:assembleDebug :app:assembleDebugAndroidTest
           :domain:test testDebugUnitTest ktlintCheck lintDebug
-          :domain:koverXmlReport :presentation:koverXmlReportDebug
+          :domain:koverVerify :domain:koverXmlReport :presentation:koverXmlReportDebug
 
       - name: Upload APKs and reports
         if: always()
