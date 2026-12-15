@@ -1,0 +1,15 @@
+Manrope variable font
+https://github.com/google/fonts/tree/b31870aff700ab7a1d74fa0c6887d95beb9e0037/ofl/manrope
+SIL Open Font License 1.1 in manrope-ofl.txt
+
+Roboto variable font
+https://github.com/google/fonts/tree/1c627bfa375fc51cf86fabeca4f6e08a95f0aa5c/ofl/roboto
+SIL Open Font License 1.1 in roboto-ofl.txt
+
+Tabler Icons v3.58.0
+https://github.com/tabler/tabler-icons/tree/v3.58.0/icons/outline
+fridge, history, wallet, users, user, wifi-off, alert-circle and menu-2
+Converted to VectorDrawable, with size and stroke adjusted for Nibby
+MIT License in tabler-mit.txt
+
+The shelves symbol and milk illustration were drawn for Nibby

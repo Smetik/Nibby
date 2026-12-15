@@ -9,14 +9,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import ru.ngknn.nibby.presentation.ui.theme.NibbyTheme
 
 /** Стартовый экран приложения */
 @Composable
 fun NibbyRoot() {
-    MaterialTheme {
-        Surface(modifier = Modifier.fillMaxSize()) {
+    NibbyTheme {
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.background,
+            contentColor = MaterialTheme.colorScheme.onBackground,
+        ) {
             Box(contentAlignment = Alignment.Center) {
-                Text(text = stringResource(R.string.app_name))
+                Text(
+                    text = stringResource(R.string.app_name),
+                    style = MaterialTheme.typography.displaySmall,
+                )
             }
         }
     }
