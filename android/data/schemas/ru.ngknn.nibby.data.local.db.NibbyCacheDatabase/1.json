@@ -1,0 +1,312 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 1,
+    "identityHash": "a9bdf5617b94954b29dc191e32cb0079",
+    "entities": [
+      {
+        "tableName": "cache_accounts",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`environmentId` TEXT NOT NULL, `accountId` TEXT NOT NULL, PRIMARY KEY(`environmentId`, `accountId`))",
+        "fields": [
+          {
+            "fieldPath": "environmentId",
+            "columnName": "environmentId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "accountId",
+            "columnName": "accountId",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "environmentId",
+            "accountId"
+          ]
+        }
+      },
+      {
+        "tableName": "cache_scopes",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`environmentId` TEXT NOT NULL, `accountId` TEXT NOT NULL, `scopeId` TEXT NOT NULL, `state` TEXT NOT NULL, PRIMARY KEY(`environmentId`, `accountId`, `scopeId`), FOREIGN KEY(`environmentId`, `accountId`) REFERENCES `cache_accounts`(`environmentId`, `accountId`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "environmentId",
+            "columnName": "environmentId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "accountId",
+            "columnName": "accountId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "scopeId",
+            "columnName": "scopeId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "state",
+            "columnName": "state",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "environmentId",
+            "accountId",
+            "scopeId"
+          ]
+        },
+        "foreignKeys": [
+          {
+            "table": "cache_accounts",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "environmentId",
+              "accountId"
+            ],
+            "referencedColumns": [
+              "environmentId",
+              "accountId"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "cache_snapshots",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`fetchedAt` TEXT NOT NULL, `serverAsOf` TEXT, `nextOffset` INTEGER, `payloadVersion` INTEGER NOT NULL, `headerPayload` TEXT, `environmentId` TEXT NOT NULL, `accountId` TEXT NOT NULL, `scopeId` TEXT NOT NULL, `kind` TEXT NOT NULL, `queryKey` TEXT NOT NULL, `offset` INTEGER NOT NULL, PRIMARY KEY(`environmentId`, `accountId`, `scopeId`, `kind`, `queryKey`, `offset`), FOREIGN KEY(`environmentId`, `accountId`, `scopeId`) REFERENCES `cache_scopes`(`environmentId`, `accountId`, `scopeId`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "fetchedAt",
+            "columnName": "fetchedAt",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "serverAsOf",
+            "columnName": "serverAsOf",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "nextOffset",
+            "columnName": "nextOffset",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "payloadVersion",
+            "columnName": "payloadVersion",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "headerPayload",
+            "columnName": "headerPayload",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "key.environmentId",
+            "columnName": "environmentId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "key.accountId",
+            "columnName": "accountId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "key.scopeId",
+            "columnName": "scopeId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "key.kind",
+            "columnName": "kind",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "key.queryKey",
+            "columnName": "queryKey",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "key.offset",
+            "columnName": "offset",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "environmentId",
+            "accountId",
+            "scopeId",
+            "kind",
+            "queryKey",
+            "offset"
+          ]
+        },
+        "foreignKeys": [
+          {
+            "table": "cache_scopes",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "environmentId",
+              "accountId",
+              "scopeId"
+            ],
+            "referencedColumns": [
+              "environmentId",
+              "accountId",
+              "scopeId"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "cache_snapshot_items",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`itemId` TEXT NOT NULL, `position` INTEGER NOT NULL, `payload` TEXT NOT NULL, `environmentId` TEXT NOT NULL, `accountId` TEXT NOT NULL, `scopeId` TEXT NOT NULL, `kind` TEXT NOT NULL, `queryKey` TEXT NOT NULL, `offset` INTEGER NOT NULL, PRIMARY KEY(`environmentId`, `accountId`, `scopeId`, `kind`, `queryKey`, `offset`, `itemId`), FOREIGN KEY(`environmentId`, `accountId`, `scopeId`, `kind`, `queryKey`, `offset`) REFERENCES `cache_snapshots`(`environmentId`, `accountId`, `scopeId`, `kind`, `queryKey`, `offset`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "itemId",
+            "columnName": "itemId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "position",
+            "columnName": "position",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "payload",
+            "columnName": "payload",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "key.environmentId",
+            "columnName": "environmentId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "key.accountId",
+            "columnName": "accountId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "key.scopeId",
+            "columnName": "scopeId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "key.kind",
+            "columnName": "kind",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "key.queryKey",
+            "columnName": "queryKey",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "key.offset",
+            "columnName": "offset",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "environmentId",
+            "accountId",
+            "scopeId",
+            "kind",
+            "queryKey",
+            "offset",
+            "itemId"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_cache_snapshot_items_environmentId_accountId_scopeId_kind_queryKey_offset_position",
+            "unique": true,
+            "columnNames": [
+              "environmentId",
+              "accountId",
+              "scopeId",
+              "kind",
+              "queryKey",
+              "offset",
+              "position"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_cache_snapshot_items_environmentId_accountId_scopeId_kind_queryKey_offset_position` ON `${TABLE_NAME}` (`environmentId`, `accountId`, `scopeId`, `kind`, `queryKey`, `offset`, `position`)"
+          },
+          {
+            "name": "index_cache_snapshot_items_environmentId_accountId_kind_itemId",
+            "unique": false,
+            "columnNames": [
+              "environmentId",
+              "accountId",
+              "kind",
+              "itemId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_cache_snapshot_items_environmentId_accountId_kind_itemId` ON `${TABLE_NAME}` (`environmentId`, `accountId`, `kind`, `itemId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "cache_snapshots",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "environmentId",
+              "accountId",
+              "scopeId",
+              "kind",
+              "queryKey",
+              "offset"
+            ],
+            "referencedColumns": [
+              "environmentId",
+              "accountId",
+              "scopeId",
+              "kind",
+              "queryKey",
+              "offset"
+            ]
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a9bdf5617b94954b29dc191e32cb0079')"
+    ]
+  }
+}

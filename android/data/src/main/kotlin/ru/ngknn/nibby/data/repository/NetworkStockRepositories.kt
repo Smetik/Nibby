@@ -1,5 +1,6 @@
 package ru.ngknn.nibby.data.repository
 
+import ru.ngknn.nibby.data.local.mapper.SnapshotCodecs
 import ru.ngknn.nibby.data.mapper.toDomain
 import ru.ngknn.nibby.data.mapper.toDto
 import ru.ngknn.nibby.data.remote.api.CatalogApi
@@ -49,16 +50,22 @@ internal class NetworkInventoryRepository
             groupId: GroupId,
             filter: InventoryFilter,
             page: PageRequest,
-        ) = data.observe(
-            ReadQuery(ReadArea.STOCK, "lots", groupId, listOf(filter), page),
-            groupAccess = true,
+        ) = data.observePage(
+            ReadQuery(
+                ReadArea.STOCK,
+                "lots",
+                groupId,
+                listOf(filter.stock.name, filter.search, filter.ownerKind?.name, filter.ownerUserId?.wire, filter.mode?.name),
+                page,
+            ),
+            cache = SnapshotCodecs.lots,
             asOf = Page<PurchaseLot>::asOf,
-            call = {
+            call = { attempt, requested ->
                 api.lots(
-                    it,
+                    attempt,
                     groupId.wire,
-                    page.limit,
-                    page.offset,
+                    requested.limit,
+                    requested.offset,
                     filter.stock.name,
                     filter.search,
                     filter.ownerKind?.name,
@@ -66,13 +73,14 @@ internal class NetworkInventoryRepository
                     filter.mode?.name,
                 )
             },
-        ) { dto -> dto.toDomain(page) { it.toDomain().also { lot -> require(lot.groupId == groupId) } } }
+        ) { dto, requested -> dto.toDomain(requested) { it.toDomain().also { lot -> require(lot.groupId == groupId) } } }
 
         override fun observeLot(
             groupId: GroupId,
             lotId: LotId,
         ) = data.observe(
-            ReadQuery(ReadArea.STOCK, "lot", groupId, listOf(lotId)),
+            ReadQuery(ReadArea.STOCK, "lot", groupId, listOf(lotId.value.toString())),
+            cache = SnapshotCodecs.lot,
             call = { api.lot(it, groupId.wire, lotId.value.toString()) },
         ) { it.toDomain().also { lot -> require(lot.groupId == groupId && lot.id == lotId) } }
 

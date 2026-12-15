@@ -1,6 +1,9 @@
 package ru.ngknn.nibby.data
 
 import okhttp3.HttpUrl
+import ru.ngknn.nibby.data.local.LocalSessionData
+import ru.ngknn.nibby.data.local.db.SnapshotStore
+import ru.ngknn.nibby.data.local.settings.ActiveGroupPreferences
 import ru.ngknn.nibby.data.remote.api.AccountApi
 import ru.ngknn.nibby.data.remote.api.AuthApi
 import ru.ngknn.nibby.data.remote.api.BuyoutsApi
@@ -38,17 +41,21 @@ internal class NetworkFixture(
     address: HttpUrl,
     val storage: MemorySessionStorage = MemorySessionStorage(),
     val network: NetworkStatus = NetworkStatus { true },
+    cache: SnapshotStore = TestSnapshotStore(),
+    activeGroups: ActiveGroupPreferences = TestActiveGroups(),
 ) {
     private val retrofit = retrofit(address, httpClient(address))
     private val authApi = retrofit.create(AuthApi::class.java)
     private val account = retrofit.create(AccountApi::class.java)
     private val http = HttpExecutor(network, wireJson)
-    val sessions = SessionCoordinator(storage, authApi, http, address)
+    private val local = LocalSessionData(cache, activeGroups)
+    val sessions = SessionCoordinator(storage, authApi, http, address, local, network)
     private val protected = ProtectedCalls(sessions, http, CommandRegistry())
-    private val data = RemoteData(sessions, protected)
+    private val groupsApi = retrofit.create(GroupsApi::class.java)
+    private val data = RemoteData(sessions, protected, groupsApi, network, local)
     private val stock = retrofit.create(StockApi::class.java)
     val auth = NetworkAuthRepository(authApi, account, sessions, http, protected)
-    val groups = NetworkHouseholdRepository(retrofit.create(GroupsApi::class.java), data)
+    val groups = NetworkHouseholdRepository(groupsApi, data)
     val inventory = NetworkInventoryRepository(stock, data)
     val purchases = NetworkPurchaseRepository(stock, data)
     val consumption = NetworkConsumptionRepository(stock, data)

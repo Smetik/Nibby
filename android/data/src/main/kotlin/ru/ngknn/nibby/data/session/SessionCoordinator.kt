@@ -19,11 +19,14 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl
 import ru.ngknn.nibby.data.di.RefreshTransport
+import ru.ngknn.nibby.data.local.LocalSessionData
+import ru.ngknn.nibby.data.local.model.CacheAccount
 import ru.ngknn.nibby.data.mapper.toDomain
 import ru.ngknn.nibby.data.remote.api.AuthApi
 import ru.ngknn.nibby.data.remote.dto.RefreshRequestDto
 import ru.ngknn.nibby.data.remote.dto.TokenPairDto
 import ru.ngknn.nibby.data.remote.http.HttpExecutor
+import ru.ngknn.nibby.data.remote.http.NetworkStatus
 import ru.ngknn.nibby.data.remote.http.RequestAttempt
 import ru.ngknn.nibby.data.remote.http.RequestRejected
 import ru.ngknn.nibby.domain.model.DomainError
@@ -77,6 +80,8 @@ internal class SessionCoordinator
         @param:RefreshTransport private val auth: AuthApi,
         private val http: HttpExecutor,
         val baseUrl: HttpUrl,
+        private val local: LocalSessionData,
+        private val network: NetworkStatus,
     ) {
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         private val lock = Mutex()
@@ -121,13 +126,18 @@ internal class SessionCoordinator
                 lock.withLock {
                     if (ticket != authTicket) return@withLock Outcome.Failure(DomainError.AccountChanged)
                     if (!write(tokens.stored)) return@withLock Outcome.Indeterminate(DomainError.LocalStorage)
-                    signOutReason = SignOutReason.NO_SESSION
-                    val previous = current.value
-                    current.value = SessionLease(tokens.user.id, Job(), tokens.stored, tokens.access)
-                    previous?.lifetime?.cancel()
-                    stopRefresh()
-                    state.value = SessionState.SignedIn(tokens.user, SessionVerification.Verified)
-                    Outcome.Success(tokens.user)
+                    withContext(NonCancellable) {
+                        signOutReason = SignOutReason.NO_SESSION
+                        val previous = current.value
+                        current.value = null
+                        previous?.lifetime?.cancel()
+                        stopRefresh()
+                        val lease = SessionLease(tokens.user.id, Job(), tokens.stored, tokens.access)
+                        prepareCache(cacheAccount(lease))
+                        current.value = lease
+                        state.value = SessionState.SignedIn(tokens.user, SessionVerification.Verified)
+                        Outcome.Success(tokens.user)
+                    }
                 }
             }
 
@@ -156,7 +166,9 @@ internal class SessionCoordinator
                     if (current.value !== lease) return Outcome.Failure(inactive(lease))
                     lease.token?.takeIf { it !== rejected && it.isUsable() }?.let { return Outcome.Success(it) }
                     if (lease.token === rejected) lease.token = null
-                    cooldown?.takeIf { it.isActive() }?.let { return Outcome.Failure(it.error) }
+                    cooldown
+                        ?.takeIf { it.isActive() && (it.error != DomainError.Offline || !network.isConnected()) }
+                        ?.let { return Outcome.Failure(it.error) }
                     refresh ?: scope.async(start = CoroutineStart.LAZY) { renew(lease, lease.saved) }.also {
                         refresh = it
                         it.start()
@@ -225,7 +237,10 @@ internal class SessionCoordinator
                 },
             )
 
-        private fun restore(): SessionLease? {
+        /** Возвращает владельца кеша для захваченной сессии */
+        fun cacheAccount(lease: SessionLease): CacheAccount = CacheAccount(baseUrl.toString(), lease.accountId.value.toString())
+
+        private suspend fun restore(): SessionLease? {
             val saved =
                 try {
                     storage.read()?.also {
@@ -238,10 +253,14 @@ internal class SessionCoordinator
                     return null
                 }
             if (saved == null) {
+                prepareCache(null)
                 state.value = SessionState.SignedOut(SignOutReason.NO_SESSION)
                 return null
             }
-            return SessionLease(saved.user.toDomain().id, Job(), saved, null).also { current.value = it }
+            return SessionLease(saved.user.toDomain().id, Job(), saved, null).also {
+                prepareCache(cacheAccount(it))
+                current.value = it
+            }
         }
 
         private suspend fun renew(
@@ -293,17 +312,27 @@ internal class SessionCoordinator
             return Outcome.Failure(error)
         }
 
-        private fun signOut(reason: SignOutReason): Boolean {
+        private suspend fun signOut(reason: SignOutReason): Boolean {
             ++authTicket
             signOutReason = reason
             val previous = current.value
             current.value = null
             previous?.lifetime?.cancel()
             stopRefresh()
-            val cleared = runCatching { storage.clear() }.isSuccess
+            val secretsCleared = runCatching { storage.clear() }.isSuccess
+            val cacheCleared = prepareCache(null)
             state.value = SessionState.SignedOut(reason)
-            return cleared
+            return secretsCleared && cacheCleared
         }
+
+        private suspend fun prepareCache(account: CacheAccount?): Boolean =
+            try {
+                local.activate(account)
+                true
+            } catch (error: Exception) {
+                if (error is CancellationException) throw error
+                false
+            }
 
         private fun stopRefresh() {
             refresh?.cancel()
