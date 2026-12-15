@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="nibby_icon_background">#CFE5E8</color>
+
+    <style name="Theme.Nibby" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#F2F8F9</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

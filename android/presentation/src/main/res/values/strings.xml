@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">Nibby</string>
+    <string name="nibby_loading">Загрузка…</string>
+    <string name="nibby_product_low_stock_label">Мало · %1$s</string>
+    <string name="nibby_product_personal">Личный продукт</string>
+    <string name="nibby_product_shared">Общий продукт</string>
+    <string name="nibby_view_list">Список</string>
+    <string name="nibby_view_shelves">Полки</string>
 </resources>
