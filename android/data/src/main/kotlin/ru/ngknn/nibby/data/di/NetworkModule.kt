@@ -1,7 +1,6 @@
 package ru.ngknn.nibby.data.di
 
 import android.content.Context
-import android.net.ConnectivityManager
 import android.util.Log
 import dagger.Module
 import dagger.Provides
@@ -21,6 +20,7 @@ import ru.ngknn.nibby.data.remote.api.DebtsApi
 import ru.ngknn.nibby.data.remote.api.GroupsApi
 import ru.ngknn.nibby.data.remote.api.HistoryApi
 import ru.ngknn.nibby.data.remote.api.StockApi
+import ru.ngknn.nibby.data.remote.http.AndroidNetworkStatus
 import ru.ngknn.nibby.data.remote.http.NetworkStatus
 import ru.ngknn.nibby.data.remote.http.httpClient
 import ru.ngknn.nibby.data.remote.http.retrofit
@@ -52,10 +52,7 @@ internal object NetworkModule {
     @Singleton
     fun network(
         @ApplicationContext context: Context,
-    ): NetworkStatus {
-        val manager = context.getSystemService(ConnectivityManager::class.java)
-        return NetworkStatus { manager?.activeNetwork != null }
-    }
+    ): NetworkStatus = AndroidNetworkStatus(context)
 
     /** Клиент защищенных маршрутов */
     @Provides

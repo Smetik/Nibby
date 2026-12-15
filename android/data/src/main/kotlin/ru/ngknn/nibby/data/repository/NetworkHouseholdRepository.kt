@@ -1,6 +1,7 @@
 package ru.ngknn.nibby.data.repository
 
 import kotlinx.coroutines.flow.Flow
+import ru.ngknn.nibby.data.local.mapper.SnapshotCodecs
 import ru.ngknn.nibby.data.mapper.toDomain
 import ru.ngknn.nibby.data.remote.api.GroupsApi
 import ru.ngknn.nibby.data.remote.dto.AdminTransferDto
@@ -14,7 +15,6 @@ import ru.ngknn.nibby.domain.model.PageRequest
 import ru.ngknn.nibby.domain.model.ReadState
 import ru.ngknn.nibby.domain.model.UserId
 import ru.ngknn.nibby.domain.model.group.Group
-import ru.ngknn.nibby.domain.model.group.GroupDetails
 import ru.ngknn.nibby.domain.model.group.Membership
 import ru.ngknn.nibby.domain.model.group.MembershipState
 import ru.ngknn.nibby.domain.repository.HouseholdRepository
@@ -28,22 +28,21 @@ internal class NetworkHouseholdRepository
         private val data: RemoteData,
     ) : HouseholdRepository {
         override fun observeGroups(page: PageRequest): Flow<ReadState<Page<Group>>> =
-            data.observe(
+            data.observePage(
                 ReadQuery(ReadArea.GROUP_LIST, "groups", page = page),
+                cache = SnapshotCodecs.groups,
                 asOf = Page<Group>::asOf,
-                call = { api.groups(it, page.limit, page.offset) },
-            ) { dto -> dto.toDomain(page) { it.toDomain() } }
+                call = { attempt, requested -> api.groups(attempt, requested.limit, requested.offset) },
+            ) { dto, requested -> dto.toDomain(requested) { it.toDomain() } }
 
         override fun observeActiveGroup() = data.activeGroup()
 
-        override suspend fun selectGroup(groupId: GroupId) =
-            data.select(groupId, { api.group(it, groupId.wire) }) { require(it.toDomain().group.id == groupId) }
+        override suspend fun selectGroup(groupId: GroupId) = data.select(groupId)
 
         override fun observeGroup(groupId: GroupId) =
             data.observe(
                 ReadQuery(ReadArea.GROUP, "group", groupId),
-                groupAccess = true,
-                lastValue = { value -> GroupDetails.create(value.group) },
+                cache = SnapshotCodecs.group,
                 call = { api.group(it, groupId.wire) },
             ) { it.toDomain().also { details -> require(details.group.id == groupId) } }
 
@@ -52,17 +51,20 @@ internal class NetworkHouseholdRepository
             state: MembershipState,
             page: PageRequest,
         ): Flow<ReadState<Page<Membership>>> =
-            data.observe(
-                ReadQuery(ReadArea.GROUP, "members", groupId, listOf(state), page),
-                groupAccess = true,
+            data.observePage(
+                ReadQuery(ReadArea.GROUP, "members", groupId, listOf(state.name), page),
+                cache = SnapshotCodecs.members,
                 asOf = Page<Membership>::asOf,
-                call = { api.members(it, groupId.wire, page.limit, page.offset, state.name) },
-            ) { dto -> dto.toDomain(page) { it.toDomain().also { member -> require(member.groupId == groupId && member.state == state) } } }
+                call = { attempt, requested -> api.members(attempt, groupId.wire, requested.limit, requested.offset, state.name) },
+            ) { dto, requested ->
+                dto.toDomain(requested) {
+                    it.toDomain().also { member -> require(member.groupId == groupId && member.state == state) }
+                }
+            }
 
         override fun observeExitConditions(groupId: GroupId) =
             data.observe(
                 ReadQuery(ReadArea.GROUP, "exit", groupId),
-                groupAccess = true,
                 call = { api.exitConditions(it, groupId.wire) },
             ) { it.toDomain() }
 

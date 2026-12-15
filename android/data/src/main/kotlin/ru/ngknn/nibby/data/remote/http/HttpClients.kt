@@ -1,5 +1,7 @@
 package ru.ngknn.nibby.data.remote.http
 
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import kotlinx.serialization.json.Json
 import okhttp3.Call
 import okhttp3.EventListener
@@ -25,7 +27,14 @@ internal const val MAX_ERROR_BYTES = 64L * 1024
 internal fun interface NetworkStatus {
     /** Сеть без проверки интернета тоже может обслуживать локальный API */
     fun isConnected(): Boolean
+
+    /** Наблюдает переходы между отсутствием сети, подключением и проверенной сетью */
+    fun observe(): Flow<NetworkAvailability> =
+        flow { emit(if (isConnected()) NetworkAvailability.CONNECTED else NetworkAvailability.OFFLINE) }
 }
+
+/** Состояние сети для повторной загрузки активных чтений */
+internal enum class NetworkAvailability { OFFLINE, CONNECTED, VALIDATED }
 
 /** Состояние отправки одной попытки и проверка доступа к ее токену */
 internal class RequestAttempt(

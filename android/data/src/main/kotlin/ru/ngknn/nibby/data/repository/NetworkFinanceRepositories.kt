@@ -1,5 +1,6 @@
 package ru.ngknn.nibby.data.repository
 
+import ru.ngknn.nibby.data.local.mapper.SnapshotCodecs
 import ru.ngknn.nibby.data.mapper.toDomain
 import ru.ngknn.nibby.data.mapper.toDto
 import ru.ngknn.nibby.data.remote.api.BuyoutsApi
@@ -48,43 +49,60 @@ internal class NetworkLedgerRepository
         override fun observeDebts(
             groupId: GroupId,
             page: PageRequest,
-        ) = data.observe(
+        ) = data.observePage(
             ReadQuery(ReadArea.LEDGER, "debts", groupId, page = page),
-            groupAccess = true,
+            cache = SnapshotCodecs.debts,
             asOf = Page<DebtPair>::asOf,
-            call = { api.debts(it, groupId.wire, page.limit, page.offset) },
-        ) { dto -> dto.toDomain(page) { it.toDomain() } }
+            call = { attempt, requested -> api.debts(attempt, groupId.wire, requested.limit, requested.offset) },
+        ) { dto, requested -> dto.toDomain(requested) { it.toDomain() } }
 
         override fun observeDebtDetails(
             groupId: GroupId,
             other: UserId,
             page: PageRequest,
-        ) = data.observe(
-            ReadQuery(ReadArea.LEDGER, "debt", groupId, listOf(other), page),
+        ) = data.observeDetailedPage(
+            ReadQuery(ReadArea.LEDGER, "debt", groupId, listOf(other.wire), page),
+            cache = SnapshotCodecs.debtDetails,
             asOf = { it.charges.asOf },
-            call = { api.debt(it, groupId.wire, other.wire, page.limit, page.offset) },
-        ) { dto ->
-            dto.toDomain(page).also { require(other == it.balance.firstUserId || other == it.balance.secondUserId) }
+            call = { attempt, requested -> api.debt(attempt, groupId.wire, other.wire, requested.limit, requested.offset) },
+            omit = { details, indices -> details.copy(charges = details.charges.without(indices)) },
+        ) { dto, requested ->
+            dto.toDomain(requested).also { require(other == it.balance.firstUserId || other == it.balance.secondUserId) }
         }
 
         override fun observeRequests(
             groupId: GroupId,
             filter: DebtRequestFilter,
             page: PageRequest,
-        ) = data.observe(
-            ReadQuery(ReadArea.LEDGER, "debtOperations", groupId, listOf(filter), page),
-            groupAccess = true,
+        ) = data.observePage(
+            ReadQuery(
+                ReadArea.LEDGER,
+                "debtOperations",
+                groupId,
+                listOf(filter.otherUserId?.wire, filter.kind?.name, filter.state?.name),
+                page,
+            ),
+            cache = SnapshotCodecs.debtRequests,
             asOf = Page<DebtOperation>::asOf,
-            call = {
-                api.operations(it, groupId.wire, page.limit, page.offset, filter.otherUserId?.wire, filter.kind?.name, filter.state?.name)
+            call = { attempt, requested ->
+                api.operations(
+                    attempt,
+                    groupId.wire,
+                    requested.limit,
+                    requested.offset,
+                    filter.otherUserId?.wire,
+                    filter.kind?.name,
+                    filter.state?.name,
+                )
             },
-        ) { dto -> dto.toDomain(page) { it.toDomain().also { operation -> require(operation.groupId == groupId) } } }
+        ) { dto, requested -> dto.toDomain(requested) { it.toDomain().also { operation -> require(operation.groupId == groupId) } } }
 
         override fun observeRequest(
             groupId: GroupId,
             id: DebtOperationId,
         ) = data.observe(
-            ReadQuery(ReadArea.LEDGER, "debtOperation", groupId, listOf(id)),
+            ReadQuery(ReadArea.LEDGER, "debtOperation", groupId, listOf(id.value.toString())),
+            cache = SnapshotCodecs.debtRequest,
             asOf = DebtOperationResult::asOf,
             call = { api.operation(it, groupId.wire, id.value.toString()) },
         ) { it.toDomain().also { result -> require(result.operation.groupId == groupId && result.operation.id == id) } }
@@ -163,16 +181,28 @@ internal class NetworkHistoryRepository
             groupId: GroupId,
             filter: HistoryFilter,
             page: PageRequest,
-        ) = data.observe(
-            ReadQuery(ReadArea.HISTORY, "history", groupId, listOf(filter), page),
-            groupAccess = true,
+        ) = data.observePage(
+            ReadQuery(
+                ReadArea.HISTORY,
+                "history",
+                groupId,
+                listOf(
+                    filter.lotId?.value?.toString(),
+                    filter.kind?.value,
+                    filter.actorUserId?.wire,
+                    filter.from?.toString(),
+                    filter.to?.toString(),
+                ),
+                page,
+            ),
+            cache = SnapshotCodecs.history,
             asOf = Page<HistoryEvent>::asOf,
-            call = {
+            call = { attempt, requested ->
                 api.events(
-                    it,
+                    attempt,
                     groupId.wire,
-                    page.limit,
-                    page.offset,
+                    requested.limit,
+                    requested.offset,
                     filter.lotId?.value?.toString(),
                     filter.kind?.value,
                     filter.actorUserId?.wire,
@@ -180,7 +210,7 @@ internal class NetworkHistoryRepository
                     filter.to?.toString(),
                 )
             },
-        ) { dto -> dto.toDomain(page) { it.toDomain(groupId) } }
+        ) { dto, requested -> dto.toDomain(requested) { it.toDomain(groupId) } }
     }
 
 /** Читает предложения выкупа и отправляет действия их сторон */
@@ -193,18 +223,19 @@ internal class NetworkBuyoutRepository
         override fun observeRequests(
             groupId: GroupId,
             page: PageRequest,
-        ) = data.observe(
+        ) = data.observePage(
             ReadQuery(ReadArea.BUYOUT, "buyouts", groupId, page = page),
-            groupAccess = true,
+            cache = SnapshotCodecs.buyouts,
             asOf = Page<Buyout>::asOf,
-            call = { api.buyouts(it, groupId.wire, page.limit, page.offset) },
-        ) { dto -> dto.toDomain(page) { it.toDomain().also { buyout -> require(buyout.groupId == groupId) } } }
+            call = { attempt, requested -> api.buyouts(attempt, groupId.wire, requested.limit, requested.offset) },
+        ) { dto, requested -> dto.toDomain(requested) { it.toDomain().also { buyout -> require(buyout.groupId == groupId) } } }
 
         override fun observeRequest(
             groupId: GroupId,
             id: BuyoutId,
         ) = data.observe(
-            ReadQuery(ReadArea.BUYOUT, "buyout", groupId, listOf(id)),
+            ReadQuery(ReadArea.BUYOUT, "buyout", groupId, listOf(id.value.toString())),
+            cache = SnapshotCodecs.buyout,
             call = { api.buyout(it, groupId.wire, id.value.toString()) },
         ) { it.toDomain().also { buyout -> require(buyout.groupId == groupId && buyout.id == id) } }
 
