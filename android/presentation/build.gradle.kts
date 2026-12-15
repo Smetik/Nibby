@@ -46,4 +46,7 @@ dependencies {
     implementation(project(":domain"))
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.material3)
+
+    debugImplementation(libs.compose.ui.tooling)
+    debugImplementation(libs.compose.ui.tooling.preview)
 }
