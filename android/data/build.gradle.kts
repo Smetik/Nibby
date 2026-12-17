@@ -41,6 +41,11 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    testOptions.targetSdk =
+        libs.versions.targetSdk
+            .get()
+            .toInt()
+
     buildFeatures {
         buildConfig = true
     }

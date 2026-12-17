@@ -73,8 +73,8 @@ class AppLaunchTest {
         composeRule.onNodeWithText(testText(R.string.account_save_password)).assertIsDisplayed()
         composeRule.onNodeWithContentDescription(testText(R.string.back)).performClick()
         composeRule.onNodeWithContentDescription(testText(R.string.back)).performClick()
-        composeRule.onNodeWithText(testText(R.string.register)).performClick()
-        composeRule.onNodeWithText(testText(R.string.account_intro)).assertIsDisplayed()
+        composeRule.onNodeWithText(testText(R.string.register)).performScrollTo().performClick()
+        composeRule.onNodeWithText(testText(R.string.account_intro)).performScrollTo().assertIsDisplayed()
     }
 
     /** Проверяет понятную сетевую ошибку после отправки заполненной формы */
