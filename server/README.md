@@ -14,7 +14,10 @@ cp -n .env.example .env
 
 В `.env` задайте `POSTGRES_PASSWORD` для администратора PostgreSQL, `DATABASE_PASSWORD` для приложения и `JWT_SECRET` со случайным секретом длиной от 32 байт.
 
-Для отправки писем восстановления укажите `SMTP_HOST`, `SMTP_FROM`, `SMTP_USER`, `SMTP_PASSWORD` и `PASSWORD_RESET_URL`. Порт `SMTP_PORT` по умолчанию равен 587.
+Для писем восстановления настройте транзакционную отправку по шаблону в NotiSend. Шаблон должен
+принимать параметр ссылки `reset_url`. Передайте серверу новый `NOTISEND_API_KEY`, ID созданной
+отправки `NOTISEND_RESET_TEMPLATE_ID` и HTTPS-адрес `PASSWORD_RESET_URL` без параметров запроса.
+Храните ключ в переменных окружения. Проверяйте доставку по журналу отправок в NotiSend.
 
 ```sh
 docker compose up --build
@@ -35,17 +38,17 @@ export TEST_DATABASE_PASSWORD='пароль тестовой роли'
 ./gradlew test
 ```
 
-## Облачное развёртывание
+## Сведения о развертывании версии 0.3.0
 
 Версия: 0.3.0.
 - Хостинг: Render, Frankfurt.
 - API: https://nibby-api.onrender.com/api/v1
 - PostgreSQL 16, внутренняя сеть Render.
 - Docker-образ: smetik/nibby-api:0.3.0.
-- Почтовый сервис: Mailjet, SMTP, STARTTLS, порт 2525.
+- В этой версии использовался Mailjet. Текущая конфигурация писем в исходном коде описана в разделе «Запуск».
 - Миграции: V1–V8.
 
-## Результаты тестирования
+## Результаты тестирования версии 0.3.0
 
 - Автоматические тесты: 53/53.
 - Newman: 51 запрос, 95/95 проверок.
