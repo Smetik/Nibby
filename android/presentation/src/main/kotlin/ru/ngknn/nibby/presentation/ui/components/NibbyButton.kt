@@ -19,6 +19,7 @@ import ru.ngknn.nibby.presentation.ui.theme.NibbySpacing
 enum class NibbyButtonVariant {
     Primary,
     Secondary,
+    Destructive,
 }
 
 /** Показывает действие и блокирует повторный вызов во время загрузки */
@@ -34,6 +35,7 @@ fun NibbyButton(
     val colors = MaterialTheme.colorScheme
     val actionable = enabled && !loading
     val primary = variant == NibbyButtonVariant.Primary
+    val actionColor = if (variant == NibbyButtonVariant.Destructive) colors.error else colors.primary
     Button(
         onClick = onClick,
         modifier =
@@ -46,12 +48,12 @@ fun NibbyButton(
         colors =
             ButtonDefaults.buttonColors(
                 containerColor = if (primary) colors.primary else colors.surface,
-                contentColor = if (primary) colors.onPrimary else colors.primary,
+                contentColor = if (primary) colors.onPrimary else actionColor,
                 disabledContainerColor = if (primary) colors.primaryContainer else colors.surface,
                 disabledContentColor = if (primary) colors.onPrimaryContainer else colors.onSurfaceVariant,
             ),
         elevation = null,
-        border = if (primary) null else BorderStroke(NibbyBorderWidth, if (actionable) colors.primary else colors.outline),
+        border = if (primary) null else BorderStroke(NibbyBorderWidth, if (actionable) actionColor else colors.outline),
         contentPadding = PaddingValues(horizontal = NibbySpacing.large, vertical = NibbySpacing.small),
     ) {
         Text(

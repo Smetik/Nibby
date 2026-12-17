@@ -8,13 +8,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Surface
@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import ru.ngknn.nibby.presentation.R
@@ -52,30 +53,37 @@ fun NibbyOfflineBanner(
     title: String,
     message: String,
     modifier: Modifier = Modifier,
+    onRetry: (() -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(
-        modifier = modifier,
+        modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(13.dp),
         color = colors.primaryContainer,
         contentColor = colors.onPrimaryContainer,
     ) {
         Row(
-            modifier = Modifier.heightIn(min = 70.dp).padding(horizontal = NibbySpacing.medium),
-            horizontalArrangement = Arrangement.spacedBy(11.dp),
+            modifier = Modifier.padding(start = NibbySpacing.medium, end = NibbySpacing.small, top = 6.dp, bottom = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(NibbySpacing.small),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
                 painter = painterResource(R.drawable.nibby_ic_wifi_off),
                 contentDescription = null,
-                modifier = Modifier.padding(top = 22.dp).size(23.dp),
+                modifier = Modifier.size(23.dp),
                 tint = colors.primary,
             )
             Column(
-                modifier = Modifier.padding(top = 9.dp, bottom = NibbySpacing.medium),
+                modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(NibbySpacing.small),
             ) {
                 Text(text = title, style = NibbyTextStyles.offlineTitle)
                 Text(text = message, style = NibbyTextStyles.offlineMessage)
+            }
+            if (onRetry != null) {
+                IconButton(onClick = onRetry) {
+                    Icon(painterResource(R.drawable.nibby_ic_refresh), stringResource(R.string.retry), tint = colors.primary)
+                }
             }
         }
     }

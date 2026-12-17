@@ -18,6 +18,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -45,6 +48,10 @@ fun NibbyTextField(
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     visualTransformation: VisualTransformation = VisualTransformation.None,
+    compact: Boolean = false,
+    focusRequester: FocusRequester? = null,
+    leadingIcon: (@Composable () -> Unit)? = null,
+    trailingIcon: (@Composable () -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     val shape = MaterialTheme.shapes.medium
@@ -59,34 +66,38 @@ fun NibbyTextField(
             disabledContainerColor = colors.surface,
             errorContainerColor = colors.surface,
             focusedBorderColor = colors.primary,
-            unfocusedBorderColor = colors.primary,
+            unfocusedBorderColor = if (compact) colors.outline else colors.primary,
             disabledBorderColor = colors.outline,
             errorBorderColor = colors.error,
         )
     val valueColor = if (enabled) colors.onSurface else colors.onSurfaceVariant
     val valueStyle = NibbyTextStyles.fieldValue
 
-    Surface(modifier = modifier, color = colors.surface, shape = shape) {
+    Surface(modifier = modifier, color = if (compact) Color.Transparent else colors.surface, shape = shape) {
         Column(
             modifier =
                 Modifier
-                    .heightIn(min = if (message == null) 0.dp else 128.dp)
-                    .padding(NibbySpacing.small),
+                    .padding(if (compact) 0.dp else NibbySpacing.small),
             verticalArrangement = Arrangement.spacedBy(7.dp),
         ) {
-            Text(
-                text = label,
-                modifier = Modifier.heightIn(min = 20.dp).clearAndSetSemantics {},
-                style = NibbyTextStyles.fieldLabel,
-            )
+            if (!compact) {
+                Text(
+                    text = label,
+                    modifier = Modifier.heightIn(min = 20.dp).clearAndSetSemantics {},
+                    style = NibbyTextStyles.fieldLabel,
+                )
+            }
             BasicTextField(
                 value = value,
                 onValueChange = onValueChange,
                 modifier =
-                    Modifier.fillMaxWidth().heightIn(min = 50.dp).semantics {
-                        contentDescription = label
-                        errorText?.let { error(it) }
-                    },
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 50.dp)
+                        .semantics {
+                            contentDescription = label
+                            errorText?.let { error(it) }
+                        }.then(if (focusRequester == null) Modifier else Modifier.focusRequester(focusRequester)),
                 enabled = enabled,
                 singleLine = true,
                 keyboardOptions = keyboardOptions,
@@ -104,6 +115,8 @@ fun NibbyTextField(
                         visualTransformation = visualTransformation,
                         interactionSource = interactionSource,
                         isError = isError,
+                        leadingIcon = leadingIcon,
+                        trailingIcon = trailingIcon,
                         placeholder =
                             placeholder?.let {
                                 { Text(text = it, color = colors.onSurfaceVariant, style = valueStyle) }
