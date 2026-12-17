@@ -15,6 +15,7 @@ import ru.ngknn.nibby.data.remote.dto.CancellationCreateDto
 import ru.ngknn.nibby.data.remote.dto.CancellationResultDto
 import ru.ngknn.nibby.data.remote.dto.ConsumedResultDto
 import ru.ngknn.nibby.data.remote.dto.ConsumptionCreateDto
+import ru.ngknn.nibby.data.remote.dto.ConsumptionQuoteDto
 import ru.ngknn.nibby.data.remote.dto.DispositionCreateDto
 import ru.ngknn.nibby.data.remote.dto.DispositionResultDto
 import ru.ngknn.nibby.data.remote.dto.PageDto
@@ -74,6 +75,16 @@ internal interface StockApi {
         @Header("Idempotency-Key") key: String,
         @Query("expectedVersion") expectedVersion: Long,
     ): Response<Unit>
+
+    /** Читает расчет без выполнения команды */
+    @GET("groups/{groupId}/purchases/{lotId}/consumptions/preview")
+    suspend fun consumptionQuote(
+        @Tag attempt: RequestAttempt,
+        @Path("groupId") groupId: String,
+        @Path("lotId") lotId: String,
+        @Query("periodId") periodId: String,
+        @Query("quantity") quantity: Long,
+    ): Response<ConsumptionQuoteDto>
 
     /** POST groups/{groupId}/purchases/{lotId}/consumptions */
     @POST("groups/{groupId}/purchases/{lotId}/consumptions")

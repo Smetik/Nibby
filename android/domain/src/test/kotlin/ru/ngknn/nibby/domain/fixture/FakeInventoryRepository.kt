@@ -23,6 +23,8 @@ internal class FakeInventoryRepository : InventoryRepository {
     var lotFlow: Flow<ReadState<PurchaseLot>> = flowOf(ReadState.Unavailable(DomainError.Offline))
     var disposeResult: Outcome<DispositionResult> = Outcome.Failure(DomainError.Offline)
 
+    override fun observeAvailableLots(groupId: GroupId): Flow<ReadState<Page<PurchaseLot>>> = lotsFlow
+
     override fun observeLots(
         groupId: GroupId,
         filter: InventoryFilter,

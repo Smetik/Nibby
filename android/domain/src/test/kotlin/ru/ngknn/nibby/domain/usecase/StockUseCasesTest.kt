@@ -129,6 +129,7 @@ class StockUseCasesTest {
             assertValidation(invalid.error, "limit", "search")
             inventory.lotsFlow = reading(page(emptyList()))
             assertEquals(current(page(emptyList<PurchaseLot>())), getInventory(groupId).first())
+            assertEquals(current(page(emptyList<PurchaseLot>())), getInventory.available(groupId).first())
             assertEquals(
                 listOf(
                     call("observeLots", groupId, filter.copy(search = "йогурт"), pageRequest),

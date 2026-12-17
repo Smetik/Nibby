@@ -22,7 +22,6 @@ dependencies {
     implementation(libs.postgresql)
     implementation(libs.flyway.postgres)
     implementation(libs.argon)
-    implementation(libs.mail)
     runtimeOnly(libs.logback)
     testImplementation(libs.junit.jupiter)
     testImplementation(kotlin("test"))

@@ -368,38 +368,127 @@ class ServerIntegrationTest {
     }
 
     @Test
-    fun completedBuyoutOpensNewValuationAndClosesCancellation() = integration { _, _ ->
+    fun confirmsAcceptanceLedgerAndKeepsDebtThroughBuyout() = integration { _, _ ->
         val seller = register()
         val buyer = register()
         val group = group(seller)
         join(group, seller, buyer)
+        val prefix = "groups/$group"
+        suspend fun stock(name: String, unit: String, quantity: Int, cost: Int, mode: String) =
+            call(HttpMethod.Post, "$prefix/purchases", seller, JsonObject(obj(
+                "name" to name, "unit" to unit, "quantity" to quantity, "totalCostMinor" to cost,
+                "purchaseDate" to "2026-12-17", "payerUserId" to seller.id, "mode" to mode,
+            ) + if (mode == "EQUAL") obj("participantUserIds" to listOf(seller.id, buyer.id)) else emptyMap())).json(201)
+        suspend fun balance(expected: String) {
+            val debt = call(HttpMethod.Get, "$prefix/debts/${seller.id}", buyer).json(200).child("balance")
+            assertEquals(expected, debt.text("amountMinor"))
+            assertEquals(buyer.id, debt.text("debtorUserId"))
+        }
+
+        stock("Яйца", "PCS", 10, 12000, "EQUAL")
+        balance("6000")
+        val cheese = stock("Сыр", "G", 300, 30000, "BY_CONSUMPTION")
+        balance("6000")
+        val cheesePath = "$prefix/purchases/${cheese.text("id")}"
+        val cheesePeriod = cheese.child("currentPeriod").text("id")
+        val quote = call(HttpMethod.Get, "$cheesePath/consumptions/preview?periodId=$cheesePeriod&quantity=50", buyer).json(200)
+        assertEquals("5000", quote.text("costMinor"))
+        assertEquals("11000", quote.text("balanceAfterMinor"))
+        val use = call(HttpMethod.Post, "$cheesePath/consumptions", buyer,
+            obj("periodId" to cheesePeriod, "quantity" to 50, "expectedCostMinor" to 5000,
+                "expectedBalanceAfterMinor" to 11000)).json(201).child("consumption")
+        balance("11000")
+        val history = call(HttpMethod.Get, "$prefix/history?kind=RECORD_CONSUMPTION", buyer).json(200)
+        assertEquals("G", history.getValue("items").jsonArray.single().jsonObject.child("details").text("unit"))
+        val cancel = call(HttpMethod.Post, "$prefix/consumptions/${use.text("id")}/cancellation", buyer,
+            obj("reason" to "Ошибка ввода")).json(201)
+        assertEquals("300", cancel.child("period").text("remainingQuantity"))
+        balance("6000")
+        val refund = call(HttpMethod.Post, "$prefix/debt-operations", buyer, obj("kind" to "REPAYMENT",
+            "debtorUserId" to buyer.id, "creditorUserId" to seller.id, "amountMinor" to 2000)).json(201).child("operation")
+        balance("6000")
+        call(HttpMethod.Post, "$prefix/debt-operations/${refund.text("id")}/decision", seller,
+            obj("decision" to "CONFIRM", "expectedVersion" to 1)).json(200)
+        balance("4000")
+        call(HttpMethod.Post, "$prefix/debt-operations", seller, obj("kind" to "FORGIVENESS",
+            "debtorUserId" to buyer.id, "creditorUserId" to seller.id, "amountMinor" to 1000)).json(201)
+        balance("3000")
+
+        val milk = stock("Молоко", "ML", 1000, 10000, "PERSONAL")
+        val offer = call(HttpMethod.Post, "$prefix/purchases/${milk.text("id")}/buyouts", buyer,
+            obj("sourcePeriodId" to milk.child("currentPeriod").text("id"), "expectedOwnerUserId" to seller.id,
+                "expectedRemainingQuantity" to 1000, "priceMinor" to 10000, "newMode" to "PERSONAL")).json(201)
+        val actions = "$prefix/buyouts/${offer.text("id")}/actions"
+        call(HttpMethod.Post, actions, seller, obj("action" to "ACCEPT", "expectedVersion" to 1)).json(200)
+        call(HttpMethod.Post, actions, buyer, obj("action" to "MARK_PAID", "expectedVersion" to 2)).json(200)
+        val complete = call(HttpMethod.Post, actions, seller, obj("action" to "CONFIRM_PAYMENT", "expectedVersion" to 3)).json(200)
+        assertEquals(buyer.id, complete.child("period").text("ownerUserId"))
+        assertEquals("1000", complete.child("period").text("remainingQuantity"))
+        balance("3000")
+    }
+
+    @Test
+    fun completedBuyoutOpensNewValuationAndClosesCancellation() = integration { _, _ ->
+        val seller = register()
+        val buyer = register()
+        val rival = register()
+        val group = group(seller)
+        join(group, seller, buyer)
+        join(group, seller, rival)
         val lot = purchase(group, seller, 4, "PERSONAL")
         val prefix = "groups/$group"
         val path = "$prefix/purchases/${lot.text("id")}"
         val source = lot.child("currentPeriod").text("id")
         val consumed = call(HttpMethod.Post, "$path/consumptions", seller,
             obj("periodId" to source, "quantity" to 1)).json(201).child("consumption")
-        val proposed = call(HttpMethod.Post, "$path/buyouts", buyer,
-            obj("sourcePeriodId" to source, "expectedOwnerUserId" to seller.id,
-                "expectedRemainingQuantity" to 3, "priceMinor" to 120, "newMode" to "BY_CONSUMPTION")).json(201)
+        val offer = obj("sourcePeriodId" to source, "expectedOwnerUserId" to seller.id,
+            "expectedRemainingQuantity" to 3, "priceMinor" to 120, "newMode" to "BY_CONSUMPTION")
+        val proposed = call(HttpMethod.Post, "$path/buyouts", buyer, offer).json(201)
+        assertEquals("Йогурт", proposed.text("productName"))
+        assertEquals("PCS", proposed.text("productUnit"))
+        call(HttpMethod.Post, "$path/buyouts", buyer, offer).json(409)
+        val competing = call(HttpMethod.Post, "$path/buyouts", rival, offer).json(201)
         val actions = "$prefix/buyouts/${proposed.text("id")}/actions"
         suspend fun action(user: User, action: String, version: Int) = call(HttpMethod.Post, actions, user,
             obj("action" to action, "expectedVersion" to version)).json(200)
+        suspend fun acceptRival() = call(HttpMethod.Post, "$prefix/buyouts/${competing.text("id")}/actions", seller,
+            obj("action" to "ACCEPT", "expectedVersion" to 1))
         action(seller, "ACCEPT", 1)
+        assertEquals("INVALID_STATE", acceptRival().json(409).text("code"))
         action(buyer, "MARK_PAID", 2)
         val completed = action(seller, "CONFIRM_PAYMENT", 3)
         assertEquals("COMPLETED", completed.child("buyout").text("state"))
+        assertEquals("STALE_REQUEST", acceptRival().json(409).text("code"))
         assertEquals("75", completed.child("transfer").text("sourceCostMinor"))
         assertEquals("120", completed.child("period").text("remainingCostMinor"))
         assertEquals(buyer.id, completed.child("period").text("ownerUserId"))
         assertEquals(completed, action(seller, "CONFIRM_PAYMENT", 3))
-        assertEquals(seller.id, call(HttpMethod.Get, path, seller).json(200).text("payerUserId"))
+        val bought = call(HttpMethod.Get, path, seller).json(200)
+        assertEquals(seller.id, bought.text("payerUserId"))
+        val version = bought.text("version").toLong()
+        val newPeriod = completed.child("period").text("id")
+        call(HttpMethod.Patch, path, seller,
+            obj("changeKind" to "METADATA", "expectedVersion" to version, "name" to "Другое название")).json(403)
+        call(HttpMethod.Post, "$path/dispositions", seller,
+            obj("periodId" to newPeriod, "kind" to "DISCARD", "quantity" to 1)).json(403)
+        call(HttpMethod.Delete, "$path?expectedVersion=$version", seller).json(409)
+        val preview = "$path/consumptions/preview?periodId=$newPeriod&quantity=1"
+        val quote = call(HttpMethod.Get, preview, seller).json(200)
+        assertEquals("40", quote.text("costMinor"))
+        assertEquals("0", quote.text("balanceBeforeMinor"))
+        assertEquals("40", quote.text("balanceAfterMinor"))
+        val stale = obj("periodId" to newPeriod, "quantity" to 1, "expectedCostMinor" to 40,
+            "expectedBalanceAfterMinor" to 39)
+        assertEquals("VERSION_CONFLICT", call(HttpMethod.Post, "$path/consumptions", seller, stale).json(409).text("code"))
+        assertEquals(quote, call(HttpMethod.Get, preview, seller).json(200))
         val afterBuyout = call(HttpMethod.Post, "$path/consumptions", seller,
-            obj("periodId" to completed.child("period").text("id"), "quantity" to 1)).json(201)
+            obj("periodId" to newPeriod, "quantity" to 1, "expectedCostMinor" to 40,
+                "expectedBalanceAfterMinor" to 40)).json(201)
         val charge = afterBuyout.getValue("charges").jsonArray.single().jsonObject
         assertEquals("40", charge.text("amountMinor"))
         assertEquals(buyer.id, charge.text("creditorUserId"))
         assertEquals(seller.id, charge.text("debtorUserId"))
+        assertEquals("80", call(HttpMethod.Get, preview, seller).json(200).text("balanceAfterMinor"))
         assertEquals("CANCELLATION_FORBIDDEN", call(HttpMethod.Post,
             "$prefix/consumptions/${consumed.text("id")}/cancellation", seller,
             obj("reason" to "Ошибка")).json(409).text("code"))
@@ -546,6 +635,10 @@ class ServerIntegrationTest {
         call(HttpMethod.Post, "$buyout/actions", buyer, obj("action" to "MARK_PAID", "expectedVersion" to 2)).json(200)
         call(HttpMethod.Post, "$path/dispositions", seller,
             obj("periodId" to source, "kind" to "DISCARD", "quantity" to 1)).json(201)
+        val revised = call(HttpMethod.Post, "$path/buyouts", buyer,
+            obj("sourcePeriodId" to source, "expectedOwnerUserId" to seller.id,
+                "expectedRemainingQuantity" to 2, "priceMinor" to 80, "newMode" to "PERSONAL")).json(201)
+        assertNotEquals(proposed.text("id"), revised.text("id"))
         val confirm = obj("action" to "CONFIRM_PAYMENT", "expectedVersion" to 3)
         assertEquals("STALE_REQUEST", call(HttpMethod.Post, "$buyout/actions", seller, confirm).json(409).text("code"))
         val stale = call(HttpMethod.Get, buyout, buyer).json(200)

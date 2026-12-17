@@ -130,6 +130,27 @@ internal class SessionAndReplayTest {
         }
 
     @Test
+    fun confirmsRestoredSessionWithProtectedProfile() =
+        runBlocking {
+            MockWebServer().use { server ->
+                val url = server.url("/api/v1/")
+                server.enqueue(tokens("access-restored"))
+                server.enqueue(MockResponse().setBody("""{"id":"$USER","displayName":"Updated","email":"trial@example.test"}"""))
+                val fixture = NetworkFixture(url, stored(url.toString()))
+
+                val state =
+                    withTimeout(5_000) {
+                        fixture.auth.observeSession().first { it is SessionState.SignedIn }
+                    } as SessionState.SignedIn
+
+                assertEquals(SessionVerification.Verified, state.verification)
+                assertEquals("Updated", state.user.displayName)
+                assertEquals("/api/v1/auth/refresh", server.takeRequest().path)
+                assertEquals("/api/v1/me", server.takeRequest().path)
+            }
+        }
+
+    @Test
     fun offlineRestoreRetainsProfileAndLogoutRemovesIt() =
         runBlocking {
             MockWebServer().use { server ->

@@ -193,6 +193,13 @@ internal class SessionCoordinator
             }
         }
 
+        /** Закрывает сессию, если сервер отклонил проверку профиля этого входа */
+        suspend fun expire(lease: SessionLease) {
+            lock.withLock {
+                if (current.value === lease) signOut(SignOutReason.SESSION_EXPIRED)
+            }
+        }
+
         /** Проверяет актуальность сессии прямо перед добавлением Bearer */
         fun bearer(
             lease: SessionLease,

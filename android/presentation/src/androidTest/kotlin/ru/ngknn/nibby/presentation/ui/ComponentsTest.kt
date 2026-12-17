@@ -89,7 +89,7 @@ class ComponentsTest {
             .assertHeightIsAtLeast(48.dp)
             .performTouchInput { click() }
         compose.onNodeWithText("Сохранить").assertIsNotEnabled().performTouchInput { click() }
-        compose.onNodeWithText("Загрузка…").assertIsNotEnabled().performTouchInput { click() }
+        compose.onNodeWithText(testText(R.string.nibby_loading)).assertIsNotEnabled().performTouchInput { click() }
         compose.runOnIdle { assertEquals(1, actions) }
     }
 
@@ -222,12 +222,12 @@ class ComponentsTest {
 
         compose
             .onNodeWithText("Молоко")
-            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Общий продукт"))
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, testText(R.string.nibby_product_shared)))
             .performClick()
         compose
             .onNodeWithText("Йогурт")
-            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Личный продукт"))
-        compose.onNodeWithText("Мало · 120 мл осталось").assertIsDisplayed()
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, testText(R.string.nibby_product_personal)))
+        compose.onNodeWithText(testText(R.string.nibby_product_low_stock_label, "120 мл осталось")).assertIsDisplayed()
         compose.onNodeWithText(offlineMessage).assertIsDisplayed()
         compose.onNodeWithText("Повторить").assertHeightIsAtLeast(48.dp).performClick()
         compose.runOnIdle {
@@ -258,10 +258,10 @@ class ComponentsTest {
             }
         }
 
-        val list = compose.onNodeWithText("Список")
-        val shelves = compose.onNodeWithText("Полки")
+        val list = compose.onNodeWithText(testText(R.string.nibby_view_list))
+        val shelves = compose.onNodeWithText(testText(R.string.nibby_view_shelves))
         val selected = SemanticsMatcher.expectValue(SemanticsProperties.Selected, true)
-        for (label in listOf("Список", "Полки")) {
+        for (label in listOf(testText(R.string.nibby_view_list), testText(R.string.nibby_view_shelves))) {
             val layouts = mutableListOf<TextLayoutResult>()
             compose.onNodeWithText(label, useUnmergedTree = true).performSemanticsAction(SemanticsActions.GetTextLayoutResult) {
                 it(layouts)
@@ -323,3 +323,8 @@ class ComponentsTest {
         }
     }
 }
+
+private fun testText(
+    id: Int,
+    vararg args: Any,
+): String = InstrumentationRegistry.getInstrumentation().targetContext.getString(id, *args)

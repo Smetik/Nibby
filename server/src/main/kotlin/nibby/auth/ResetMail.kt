@@ -1,53 +1,70 @@
 package nibby.auth
 
-import jakarta.mail.Message
-import jakarta.mail.Transport
-import jakarta.mail.internet.InternetAddress
-import jakarta.mail.internet.MimeMessage
-import java.util.Properties
+import java.io.IOException
+import java.net.URI
+import java.net.URLEncoder
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+import java.nio.charset.StandardCharsets.UTF_8
+import java.time.Duration
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
+import nibby.core.obj
 import org.slf4j.LoggerFactory
 
+/** Передает письмо восстановления на асинхронную доставку */
 fun interface ResetMail {
     fun enqueue(email: String, token: String)
 }
 
-class SmtpResetMail(
-    host: String, port: String, private val sender: String, private val user: String,
-    private val password: String, private val resetUrl: String
+/** Отправляет транзакционное письмо через настроенный шаблон NotiSend */
+internal class NotiSendResetMail(
+    private val key: String,
+    templateId: Long,
+    private val resetUrl: URI,
+    private val send: (HttpRequest) -> Int = defaultNotiSendTransport(),
 ) : ResetMail, AutoCloseable {
-    private val log = LoggerFactory.getLogger(SmtpResetMail::class.java)
+    init {
+        require(key.isNotBlank() && key.all { it in '!'..'~' } && templateId > 0) { "Проверьте настройки NotiSend" }
+        require(resetUrl.scheme == "https" && resetUrl.host != null && resetUrl.userInfo == null &&
+            resetUrl.rawQuery == null && resetUrl.rawFragment == null) { "Укажите HTTPS-адрес восстановления без параметров" }
+    }
+
+    private val endpoint = URI.create("https://api.notisend.ru/v1/email/templates/$templateId/messages")
+    private val log = LoggerFactory.getLogger(NotiSendResetMail::class.java)
     private val executor = ThreadPoolExecutor(1, 1, 0, TimeUnit.SECONDS, ArrayBlockingQueue(64), { task ->
         Thread(task, "nibby-reset-mail").apply { isDaemon = true }
     }, { _, _ -> log.warn("Очередь писем восстановления переполнена.") })
-    private val session = jakarta.mail.Session.getInstance(Properties().apply {
-        put("mail.smtp.host", host)
-        put("mail.smtp.port", port)
-        put("mail.smtp.auth", "true")
-        put("mail.smtp.starttls.required", "true")
-        put("mail.smtp.ssl.checkserveridentity", "true")
-        put("mail.smtp.connectiontimeout", "5000")
-        put("mail.smtp.timeout", "5000")
-        put("mail.smtp.writetimeout", "5000")
-    })
 
     override fun enqueue(email: String, token: String) {
         executor.execute {
             try {
-                val message = MimeMessage(session).apply {
-                    setFrom(InternetAddress(this@SmtpResetMail.sender))
-                    addRecipient(Message.RecipientType.TO, InternetAddress(email))
-                    setSubject("Восстановление пароля Nibby", "UTF-8")
-                    setText("Откройте ссылку в течение 30 минут.\n$resetUrl?token=$token", "UTF-8")
-                }
-                Transport.send(message, user, password)
-            } catch (_: jakarta.mail.MessagingException) {
-                log.warn("Не удалось доставить письмо восстановления.")
+                val status = send(request(email, token))
+                if (status !in 200..299) log.warn("NotiSend отклонил письмо восстановления, статус {}", status)
+            } catch (_: IOException) {
+                log.warn("Не удалось связаться с NotiSend для отправки письма восстановления.")
+            } catch (_: InterruptedException) {
+                Thread.currentThread().interrupt()
             }
         }
     }
 
+    internal fun request(email: String, token: String): HttpRequest {
+        val link = "$resetUrl?token=${URLEncoder.encode(token, UTF_8)}"
+        return HttpRequest.newBuilder(endpoint)
+            .timeout(Duration.ofSeconds(8))
+            .header("Authorization", "Bearer $key")
+            .header("Content-Type", "application/json")
+            .POST(HttpRequest.BodyPublishers.ofString(obj("to" to email, "params" to obj("reset_url" to link)).toString()))
+            .build()
+    }
+
     override fun close() { executor.shutdown() }
+}
+
+private fun defaultNotiSendTransport(): (HttpRequest) -> Int {
+    val client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build()
+    return { client.send(it, HttpResponse.BodyHandlers.discarding()).statusCode() }
 }

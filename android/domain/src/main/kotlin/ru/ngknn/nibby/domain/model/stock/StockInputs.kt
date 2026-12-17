@@ -77,7 +77,19 @@ data class ConsumptionInput(
     val lotId: LotId,
     val periodId: PeriodId,
     val quantity: Quantity,
+    val quote: ConsumptionQuote? = null,
 )
+
+/** Серверная оценка стоимости и встречного баланса в копейках */
+data class ConsumptionQuote(
+    val cost: MoneyMinor,
+    val balanceBefore: Long,
+    val balanceAfter: Long,
+) {
+    init {
+        require(balanceBefore != Long.MIN_VALUE && balanceAfter != Long.MIN_VALUE)
+    }
+}
 
 /** Выбранное списание и причина его отмены */
 data class CancelConsumptionInput(

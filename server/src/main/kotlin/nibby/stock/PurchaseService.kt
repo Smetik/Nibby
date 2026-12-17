@@ -115,6 +115,9 @@ internal fun Tx.updatePurchase(group: UUID, actor: Member, lotId: UUID, input: J
     if (actor.userId != old.payerUser) fail(403, "FORBIDDEN", "Изменять покупку может плательщик")
     old.checkVersion(input.number("expectedVersion", 1))
     val period = currentPeriod(group, lotId) ?: fail(409, "EDIT_FORBIDDEN", "Покупка удалена")
+    if (period.ownerUser != null && period.ownerUser != actor.userId) {
+        fail(403, "FORBIDDEN", "Остаток принадлежит другому участнику")
+    }
     val previous = lotJson(old)
     val eventId = UUID.randomUUID()
     when (input.str("changeKind")) {

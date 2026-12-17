@@ -731,7 +731,7 @@ paths:
           description: >-
             Ключ уже использован для другого запроса (IDEMPOTENCY_CONFLICT); Команда ещё выполняется
             (IDEMPOTENCY_IN_PROGRESS); Недостаточный остаток (INSUFFICIENT_STOCK); Период владения
-            изменился (PERIOD_CHANGED).
+            изменился (PERIOD_CHANGED). Изменился предварительный расчет (VERSION_CONFLICT).
           content:
             application/json:
               schema: {$ref: '#/components/schemas/Error'}
@@ -740,6 +740,39 @@ paths:
         '422': {$ref: '#/components/responses/Error422Amount'}
         '429': {$ref: '#/components/responses/Error429'}
         '500': {$ref: '#/components/responses/Error500'}
+
+  /api/v1/groups/{groupId}/purchases/{lotId}/consumptions/preview:
+    get:
+      summary: Получить предварительный расчет потребления
+      description: Положительный баланс означает долг пользователя, отрицательный означает долг перед ним. Запасы и задолженность не изменяются.
+      parameters:
+        - {$ref: '#/components/parameters/groupId'}
+        - {$ref: '#/components/parameters/lotId'}
+        - {name: periodId, in: query, required: true, schema: {type: string, format: uuid}}
+        - {name: quantity, in: query, required: true, schema: {$ref: '#/components/schemas/Quantity'}}
+      responses:
+        '200':
+          description: Расчет на момент чтения.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [periodId, quantity, costMinor, balanceBeforeMinor, balanceAfterMinor]
+                properties:
+                  periodId: {type: string, format: uuid}
+                  quantity: {$ref: '#/components/schemas/Quantity'}
+                  costMinor: {type: integer, format: int64, minimum: 0}
+                  balanceBeforeMinor: {type: integer, format: int64}
+                  balanceAfterMinor: {type: integer, format: int64}
+        '401': {$ref: '#/components/responses/Error401'}
+        '403': {$ref: '#/components/responses/Error403'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '409':
+          description: Изменился период учета или недостаточно остатка.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '422': {$ref: '#/components/responses/Error422Amount'}
 
   /api/v1/groups/{groupId}/consumptions/{consumptionId}/cancellation:
     post:
@@ -1690,6 +1723,8 @@ components:
         id: {type: string, format: uuid}
         groupId: {type: string, format: uuid}
         sourcePeriodId: {type: string, format: uuid}
+        productName: {type: string}
+        productUnit: {type: string, enum: [G, ML, PCS]}
         sellerUserId:
           description: >-
             Владелец исходного периода на момент предложения; не меняется после закрытия периода.
@@ -2159,10 +2194,12 @@ components:
       properties:
         periodId: {type: string, format: uuid}
         quantity: {$ref: '#/components/schemas/Quantity'}
+        expectedCostMinor: {type: integer, format: int64, minimum: 0}
+        expectedBalanceAfterMinor: {type: integer, format: int64}
       required: [periodId, quantity]
       description: >-
         periodId — ожидаемый текущий период. Автор определяется JWT, стоимость — сервером.
-        Проверяется фактический остаток, а не версия партии.
+        Проверяется фактический остаток. Поля расчета передаются вместе. При его изменении возвращается VERSION_CONFLICT.
 
     CancellationCreate:
       type: object
@@ -2514,6 +2551,7 @@ components:
         targetPeriod: {$ref: '#/components/schemas/NullablePeriod'}
         lotId: {type: string, format: uuid}
         name: {type: string}
+        unit: {type: string, enum: [G, ML, PCS]}
       required: [type, operation, period, targetPeriod, lotId, name]
 
     PurchaseHistoryDetails:

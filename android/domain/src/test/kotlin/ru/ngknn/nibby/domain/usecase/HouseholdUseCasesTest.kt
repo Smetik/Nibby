@@ -78,6 +78,7 @@ class HouseholdUseCasesTest {
             val getGroups = GetGroupsUseCase(repository)
             repository.groupsFlow = flowOf(ReadState.Loading, empty)
             assertEquals(listOf(ReadState.Loading, empty), getGroups(pageRequest).toList())
+            assertEquals(listOf(ReadState.Loading, empty), getGroups.all().toList())
             repository.groupsFlow = flowOf(ReadState.Loading, unavailable)
             assertEquals(listOf(ReadState.Loading, unavailable), getGroups().toList())
             val invalid = getGroups(PageRequest(101, -1)).first() as ReadState.Unavailable

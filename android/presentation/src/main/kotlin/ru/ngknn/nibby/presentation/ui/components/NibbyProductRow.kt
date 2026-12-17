@@ -13,6 +13,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -35,6 +36,7 @@ fun NibbyProductRow(
     image: Painter,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    imageColorFilter: ColorFilter? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     val access =
@@ -57,6 +59,7 @@ fun NibbyProductRow(
                 painter = image,
                 contentDescription = null,
                 modifier = Modifier.padding(top = NibbySpacing.small).size(58.dp),
+                colorFilter = imageColorFilter,
             )
             Column(
                 modifier = Modifier.weight(1f).padding(start = 22.dp, top = 14.dp, bottom = NibbySpacing.medium),

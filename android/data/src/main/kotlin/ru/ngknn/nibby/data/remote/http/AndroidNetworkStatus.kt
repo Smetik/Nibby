@@ -16,20 +16,26 @@ internal class AndroidNetworkStatus(
     init {
         manager?.registerDefaultNetworkCallback(
             object : ConnectivityManager.NetworkCallback() {
+                private var active: Network? = null
+
                 override fun onAvailable(network: Network) {
-                    state.value = current()
+                    active = network
+                    state.value = NetworkAvailability.CONNECTED
                 }
 
                 override fun onLost(network: Network) {
-                    // Сеть могла уже смениться, поэтому проверяем текущее подключение
-                    state.value = current()
+                    if (active == null || active == network) {
+                        active = null
+                        state.value = NetworkAvailability.OFFLINE
+                    }
                 }
 
                 override fun onCapabilitiesChanged(
                     network: Network,
                     capabilities: NetworkCapabilities,
                 ) {
-                    state.value = current()
+                    // Синхронный запрос внутри системного обработчика может вернуть устаревшие данные
+                    if (active == network) state.value = capabilities.availability()
                 }
             },
         )
@@ -41,7 +47,9 @@ internal class AndroidNetworkStatus(
 
     private fun current(): NetworkAvailability {
         val network = manager?.activeNetwork ?: return NetworkAvailability.OFFLINE
-        val validated = manager.getNetworkCapabilities(network)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
-        return if (validated) NetworkAvailability.VALIDATED else NetworkAvailability.CONNECTED
+        return manager.getNetworkCapabilities(network)?.availability() ?: NetworkAvailability.CONNECTED
     }
 }
+
+private fun NetworkCapabilities.availability(): NetworkAvailability =
+    if (hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) NetworkAvailability.VALIDATED else NetworkAvailability.CONNECTED

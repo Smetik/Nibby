@@ -402,6 +402,8 @@ internal fun BuyoutDto.toRecord(): BuyoutRecord =
         transferId = transferId,
         createdAt = createdAt,
         updatedAt = updatedAt,
+        productName = productName,
+        productUnit = productUnit,
     )
 
 /** Возвращает поля для повторной доменной проверки */
@@ -421,6 +423,8 @@ internal fun BuyoutRecord.toDto(): BuyoutDto =
         transferId = transferId,
         createdAt = createdAt,
         updatedAt = updatedAt,
+        productName = productName,
+        productUnit = productUnit,
     )
 
 /** Фиксирует проверенные поля ответа в локальном формате */
@@ -500,6 +504,7 @@ private fun StockHistoryDetailsDto.toRecord(): StockHistoryDetailsRecord =
         targetPeriod = targetPeriod?.toRecord(),
         lotId = lotId,
         name = name,
+        unit = unit,
     )
 
 private fun StockHistoryDetailsRecord.toDto(): StockHistoryDetailsDto =
@@ -510,6 +515,7 @@ private fun StockHistoryDetailsRecord.toDto(): StockHistoryDetailsDto =
         targetPeriod = targetPeriod?.toDto(),
         lotId = lotId,
         name = name,
+        unit = unit,
     )
 
 private fun PurchaseHistoryDetailsDto.toRecord(): PurchaseHistoryDetailsRecord =

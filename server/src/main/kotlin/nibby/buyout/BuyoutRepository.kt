@@ -14,12 +14,13 @@ internal data class SourcePeriod(val id: UUID, val owner: UUID?, val remaining: 
 internal data class Buyout(
     val id: UUID, val group: UUID, val source: UUID, val seller: UUID, val buyer: UUID, val buyerMember: UUID,
     val quantity: Long, val price: Long, val mode: String, val participants: List<UUID>, val state: String,
-    val version: Long, val transfer: UUID?, val createdAt: Instant, val updatedAt: Instant
+    val version: Long, val transfer: UUID?, val createdAt: Instant, val updatedAt: Instant,
+    val productName: String, val productUnit: String
 ) {
     fun json() = obj("id" to id, "groupId" to group, "sourcePeriodId" to source, "sellerUserId" to seller,
         "buyerUserId" to buyer, "agreedQuantity" to quantity, "priceMinor" to price, "newMode" to mode,
         "participantUserIds" to participants, "state" to state, "version" to version, "transferId" to transfer,
-        "createdAt" to createdAt, "updatedAt" to updatedAt)
+        "createdAt" to createdAt, "updatedAt" to updatedAt, "productName" to productName, "productUnit" to productUnit)
 }
 
 internal class BuyoutRepository(private val tx: Tx) {
@@ -34,6 +35,11 @@ internal class BuyoutRepository(private val tx: Tx) {
         """SELECT p.id,m.user_id,p.remaining_quantity,p.state FROM lot_periods p LEFT JOIN memberships m
            ON m.group_id=p.group_id AND m.id=p.owner_membership_id WHERE p.group_id=? AND p.id=?""", group, id
     ) { source(it) }.singleOrNull() ?: notFound()
+
+    fun hasOpenDeal(group: UUID, source: UUID, quantity: Long, buyer: UUID? = null): Boolean = tx.query("""
+        SELECT EXISTS(SELECT 1 FROM buyout_requests WHERE group_id=? AND source_period_id=? AND agreed_quantity=?
+            AND (state IN ('ACCEPTED','PAYMENT_MARKED','PAYMENT_REJECTED') OR (state='PROPOSED' AND buyer_membership_id=?)))
+        """, group, source, quantity, buyer) { it.getBoolean(1) }.single()
 
     fun insert(group: UUID, buyer: UUID, proposal: Proposal): UUID {
         val id = tx.query("""INSERT INTO buyout_requests
@@ -76,15 +82,17 @@ internal class BuyoutRepository(private val tx: Tx) {
         row.getLong("agreed_quantity"), row.getLong("price_minor"), row.getString("new_mode"),
         (row.getArray("participants").array as Array<*>).map { it as UUID },
         row.getString("state"), row.getLong("version"), row.getObject("transfer_id", UUID::class.java),
-        row.getTimestamp("created_at").toInstant(), row.getTimestamp("updated_at").toInstant()
+        row.getTimestamp("created_at").toInstant(), row.getTimestamp("updated_at").toInstant(),
+        row.getString("product_name"), row.getString("product_unit")
     )
 
     private companion object {
-        const val SELECT_BUYOUT = """SELECT b.*,seller.user_id seller,buyer.user_id buyer,o.id transfer_id,
+        const val SELECT_BUYOUT = """SELECT b.*,seller.user_id seller,buyer.user_id buyer,o.id transfer_id,l.product_name,l.unit product_unit,
             ARRAY(SELECT m.user_id FROM buyout_split_participants s JOIN memberships m
               ON m.group_id=s.group_id AND m.id=s.membership_id WHERE s.group_id=b.group_id AND s.request_id=b.id
               ORDER BY m.queue_order) participants
             FROM buyout_requests b JOIN lot_periods p ON p.group_id=b.group_id AND p.id=b.source_period_id
+            JOIN purchase_lots l ON l.group_id=p.group_id AND l.id=p.lot_id
             JOIN memberships seller ON seller.group_id=p.group_id AND seller.id=p.owner_membership_id
             JOIN memberships buyer ON buyer.group_id=b.group_id AND buyer.id=b.buyer_membership_id
             LEFT JOIN stock_operations o ON o.group_id=b.group_id AND o.buyout_request_id=b.id"""

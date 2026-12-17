@@ -19,6 +19,8 @@ internal class BuyoutDto(
     val transferId: String?,
     val createdAt: String,
     val updatedAt: String,
+    val productName: String? = null,
+    val productUnit: String? = null,
 )
 
 /** Данные выкупа и передачи остатка */

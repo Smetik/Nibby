@@ -19,7 +19,6 @@ hikari = { module = "com.zaxxer:HikariCP", version = "7.1.0" }
 postgresql = { module = "org.postgresql:postgresql", version = "42.7.15" }
 flyway-postgres = { module = "org.flywaydb:flyway-database-postgresql", version.ref = "flyway" }
 argon = { module = "org.bouncycastle:bcprov-jdk18on", version = "1.87" }
-mail = { module = "org.eclipse.angus:jakarta.mail", version = "2.0.5" }
 logback = { module = "ch.qos.logback:logback-classic", version = "1.6.8" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit" }
 junit-launcher = { module = "org.junit.platform:junit-platform-launcher", version.ref = "junit" }

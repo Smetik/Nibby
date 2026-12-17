@@ -48,6 +48,7 @@ internal class StockHistoryDetailsDto(
     val targetPeriod: PeriodDto?,
     val lotId: String,
     val name: String,
+    val unit: String? = null,
 )
 
 /** Поля события истории и его подробностей */

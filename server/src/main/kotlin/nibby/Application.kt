@@ -37,9 +37,11 @@ fun main() {
         throw e
     }
 
-    val mail = env["SMTP_HOST"]?.takeIf { it.isNotBlank() }?.let {
-        SmtpResetMail(it, env["SMTP_PORT"] ?: "587", env.getValue("SMTP_FROM"), env.getValue("SMTP_USER"),
-            env.getValue("SMTP_PASSWORD"), env.getValue("PASSWORD_RESET_URL"))
+    val mail = env["NOTISEND_API_KEY"]?.takeIf(String::isNotBlank)?.let { key ->
+        val template = requireNotNull(env["NOTISEND_RESET_TEMPLATE_ID"]?.toLongOrNull()) {
+            "Укажите ID отправки по шаблону NotiSend"
+        }
+        NotiSendResetMail(key, template, java.net.URI.create(env.getValue("PASSWORD_RESET_URL")))
     }
     embeddedServer(Netty, host = env["HTTP_HOST"] ?: "127.0.0.1", port = env["HTTP_PORT"]?.toInt() ?: 8080) {
         monitor.subscribe(ApplicationStopped) { store.close(); mail?.close() }
@@ -47,7 +49,7 @@ fun main() {
         val catalog = Catalog(OpenFoodFacts(agent),
             capacity = env["OFF_CACHE_SIZE"]?.toInt() ?: 512,
             ttl = (env["OFF_CACHE_TTL_SECONDS"]?.toLong() ?: 3600).seconds)
-        nibbyModule(store, jwt, mail ?: ResetMail { _, _ -> environment.log.warn("SMTP не настроен.") }, catalog)
+        nibbyModule(store, jwt, mail ?: ResetMail { _, _ -> environment.log.warn("NotiSend не настроен.") }, catalog)
     }.start(wait = true)
 }
 

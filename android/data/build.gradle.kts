@@ -71,6 +71,9 @@ kotlin {
 }
 
 dependencies {
+    implementation(libs.camera.camera2)
+    implementation(libs.camera.view)
+    implementation(libs.barcode.scanning)
     implementation(project(":domain"))
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)

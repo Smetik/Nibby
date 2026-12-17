@@ -13,6 +13,7 @@ import ru.ngknn.nibby.domain.model.GroupId
 import ru.ngknn.nibby.domain.model.HistoryEventId
 import ru.ngknn.nibby.domain.model.LotId
 import ru.ngknn.nibby.domain.model.MoneyMinor
+import ru.ngknn.nibby.domain.model.ProductUnit
 import ru.ngknn.nibby.domain.model.Quantity
 import ru.ngknn.nibby.domain.model.ResourceVersion
 import ru.ngknn.nibby.domain.model.UserId
@@ -35,6 +36,7 @@ internal fun HistoryEventDto.toDomain(groupId: GroupId): HistoryEvent {
                         it.targetPeriod?.toDomain(),
                         LotId(it.lotId.uuid()),
                         it.name,
+                        it.unit?.let(ProductUnit::valueOf),
                     )
                 }
             }
