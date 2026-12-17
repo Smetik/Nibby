@@ -30,6 +30,10 @@ android {
             .get()
             .toInt()
 
+    val sharedScenarios = listOf("src/testShared/kotlin", "../domain/src/test/kotlin/ru/ngknn/nibby/domain/fixture")
+    sourceSets["test"].java.srcDirs(sharedScenarios)
+    sourceSets["androidTest"].java.srcDirs(sharedScenarios)
+
     buildFeatures {
         compose = true
     }
