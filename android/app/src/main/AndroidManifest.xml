@@ -10,6 +10,7 @@
         android:dataExtractionRules="@xml/nibby_data_extraction_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:localeConfig="@xml/nibby_locales"
         android:theme="@style/Theme.Nibby">
         <activity
             android:name=".MainActivity"

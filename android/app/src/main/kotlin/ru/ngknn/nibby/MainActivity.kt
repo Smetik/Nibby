@@ -1,6 +1,9 @@
 package ru.ngknn.nibby
 
+import android.app.LocaleManager
+import android.content.Context
 import android.content.res.Configuration
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -17,12 +20,27 @@ import ru.ngknn.nibby.data.hardware.CameraBarcodeScanner
 import ru.ngknn.nibby.presentation.LocalBarcodePreview
 import ru.ngknn.nibby.presentation.NibbyRoot
 import ru.ngknn.nibby.presentation.ui.theme.NibbyThemeMode
+import java.util.Locale
 import javax.inject.Inject
 
 /** Главная Activity приложения */
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     @Inject lateinit var cameraScanner: CameraBarcodeScanner
+
+    override fun attachBaseContext(base: Context) {
+        val locale =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                base.getSystemService(LocaleManager::class.java).applicationLocales[0]
+            } else {
+                null
+            }
+        val configuration =
+            Configuration(base.resources.configuration).apply {
+                setLocale(locale ?: Locale.forLanguageTag("ru-RU"))
+            }
+        super.attachBaseContext(base.createConfigurationContext(configuration))
+    }
 
     /** Настраивает и запускает интерфейс */
     override fun onCreate(savedInstanceState: Bundle?) {
