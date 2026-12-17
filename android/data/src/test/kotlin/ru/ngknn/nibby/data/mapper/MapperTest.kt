@@ -9,7 +9,13 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import ru.ngknn.nibby.data.remote.dto.CancellationDto
+import ru.ngknn.nibby.data.remote.dto.CancellationResultDto
 import ru.ngknn.nibby.data.remote.dto.CatalogProductDto
+import ru.ngknn.nibby.data.remote.dto.ConsumedResultDto
+import ru.ngknn.nibby.data.remote.dto.ConsumptionDto
+import ru.ngknn.nibby.data.remote.dto.DispositionDto
+import ru.ngknn.nibby.data.remote.dto.DispositionResultDto
 import ru.ngknn.nibby.data.remote.dto.HistoryEventDto
 import ru.ngknn.nibby.data.remote.dto.PageDto
 import ru.ngknn.nibby.data.remote.dto.PeriodDto
@@ -143,6 +149,35 @@ internal class MapperTest {
         assertEquals(HistoryDetails.GroupAction(name = "Example"), event.details)
         assertThrows(IllegalArgumentException::class.java) {
             wireJson.decodeFromString<HistoryEventDto>(body.replace("\"type\":\"GROUP\"", "\"type\":\"FUTURE\"")).toDomain(group)
+        }
+    }
+
+    @Test
+    fun mapsStockReceiptsAndRejectsAnUnrelatedPeriod() {
+        val period =
+            wireJson.decodeFromString<PeriodDto>(
+                """
+                {"id":"$PERIOD","lotId":"$LOT","ownerKind":"GROUP","ownerUserId":null,"mode":null,"baseQuantity":3,
+                "baseCostMinor":0,"remainingQuantity":2,"remainingCostMinor":0,"state":"ACTIVE",
+                "openedAt":"$TIME","closedAt":null,"shares":[]}
+                """.trimIndent(),
+            )
+        val consumption = ConsumptionDto(LOT, PERIOD, USER, 1, 0, TIME, null)
+        val consumed = ConsumedResultDto(consumption, period, emptyList(), TIME).toDomain()
+        assertEquals(Quantity(1), consumed.consumption.quantity)
+        assertEquals(consumed.period.id, consumed.consumption.periodId)
+
+        val cancellation = CancellationDto(OTHER, LOT, USER, "Duplicate entry", 1, 0, TIME)
+        val canceled = CancellationResultDto(cancellation, period, listOf(USER), listOf(OTHER), TIME).toDomain()
+        assertEquals(consumed.consumption.id, canceled.cancellation.consumptionId)
+        assertEquals(UUID.fromString(USER), canceled.voidedChargeIds.single().value)
+        assertEquals(UUID.fromString(OTHER), canceled.reversedOffsetIds.single().value)
+
+        val discard = DispositionDto(LOT, PERIOD, USER, "DISCARD", 1, 0, null, TIME)
+        assertNull(DispositionResultDto(discard, period, null, TIME).toDomain().transfer)
+        assertThrows(IllegalArgumentException::class.java) {
+            val wrongPeriod = ConsumptionDto(LOT, GROUP, USER, 1, 0, TIME, null)
+            ConsumedResultDto(wrongPeriod, period, emptyList(), TIME).toDomain()
         }
     }
 
