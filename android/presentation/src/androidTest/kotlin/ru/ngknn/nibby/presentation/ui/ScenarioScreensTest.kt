@@ -152,7 +152,15 @@ class ScenarioScreensTest(
             }
 
             else -> {
-                compose.onAllNodesWithText(text(R.string.flow_read_failed))[0].assertIsDisplayed()
+                val error = compose.onAllNodesWithText(
+                    text(R.string.flow_read_failed)
+                )[0]
+
+                if (screen == Screen.PURCHASE) {
+                    error.performScrollTo()
+                }
+
+                error.assertIsDisplayed()
                 return
             }
         }
