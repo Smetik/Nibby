@@ -2,7 +2,9 @@ package nibby.stock
 
 import kotlinx.serialization.json.*
 import nibby.core.*
+import nibby.finance.FinancialRules
 import nibby.finance.Ledger
+import java.math.BigInteger
 import java.time.Instant
 import java.util.UUID
 
@@ -26,13 +28,46 @@ private fun Tx.stockEvent(group: UUID, actor: Member, l: Lot, op: Movement, kind
         Math.incrementExact(l.version), listOfNotNull(l.id, op.period, op.cancelOf, op.target, op.buyout), op.reason, eventId)
 }
 
+private fun Tx.consumptionPortions(group: UUID, actor: Member, p: Period, quantity: Long): List<Portion> {
+    if (p.mode == "PERSONAL" && p.ownerUser != actor.userId) fail(403, "FORBIDDEN", "Личный продукт может списать владелец")
+    p.requireQuantity(quantity)
+    return allocate(availableSlices(group, p.id), quantity)
+}
+
+private data class ConsumptionQuote(val cost: Long, val before: Long, val after: Long)
+
+private fun Tx.consumptionQuote(group: UUID, actor: Member, p: Period, cost: Long): ConsumptionQuote {
+    val owner = p.ownerUser
+    if (p.mode != "BY_CONSUMPTION" || owner == null || owner == actor.userId) return ConsumptionQuote(cost, 0, 0)
+    val balance = Ledger.balance(this, group, actor.userId, owner)
+    val before = if (balance.debtor == actor.userId) balance.amount else -balance.amount
+    val after = FinancialRules.minor(BigInteger.valueOf(before).add(BigInteger.valueOf(cost)))
+    return ConsumptionQuote(cost, before, after)
+}
+
+internal fun Tx.previewConsumption(group: UUID, actor: Member, lotId: UUID, expected: UUID, quantity: Long): JsonObject {
+    val lot = lot(group, lotId)
+    val period = expectedPeriod(group, lot, expected)
+    val portions = consumptionPortions(group, actor, period, quantity)
+    val quote = consumptionQuote(group, actor, period, portions.sumOf { it.cost })
+    return obj("periodId" to period.id, "quantity" to quantity, "costMinor" to quote.cost,
+        "balanceBeforeMinor" to quote.before, "balanceAfterMinor" to quote.after)
+}
+
 internal fun Tx.consume(group: UUID, actor: Member, lotId: UUID, input: JsonObject): JsonObject {
     val l = lot(group, lotId)
     val p = expectedPeriod(group, l, input.uuid("periodId"))
-    if (p.mode == "PERSONAL" && p.ownerUser != actor.userId) fail(403, "FORBIDDEN", "Личный продукт может списать владелец")
     val quantity = input.number("quantity", 1)
-    p.requireQuantity(quantity)
-    val portions = allocate(availableSlices(group, p.id), quantity)
+    val portions = consumptionPortions(group, actor, p, quantity)
+    if ("expectedCostMinor" in input || "expectedBalanceAfterMinor" in input) {
+        val expectedCost = input.number("expectedCostMinor", 0)
+        val expectedBalance = input.number("expectedBalanceAfterMinor", Long.MIN_VALUE)
+        val quote = consumptionQuote(group, actor, p, portions.sumOf { it.cost })
+        if (quote.cost != expectedCost || quote.after != expectedBalance) {
+            fail(409, "VERSION_CONFLICT", "Изменились условия потребления",
+                obj("resourceId" to l.id, "currentVersion" to l.version))
+        }
+    }
     val op = addMovement(group, actor.id, p.id, "CONSUME", quantity, portions.sumOf { it.cost })
     usePortions(group, op, portions)
     val charge = if (p.mode == "BY_CONSUMPTION")

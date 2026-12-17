@@ -48,9 +48,17 @@ fun Route.stockRoutes() {
                     Reply(204)
                 }
             }
+            get("consumptions/preview") {
+                val id = call.pathId("lotId")
+                val query = call.request.queryParameters
+                val period = parseId(query["periodId"], "periodId")
+                val quantity = query["quantity"]?.toLongOrNull()?.takeIf { it > 0 }
+                    ?: invalid("Укажите допустимое количество")
+                call.readGroup { group, actor -> previewConsumption(group, actor, id, period, quantity) }
+            }
             post("consumptions") {
                 val id = call.pathId("lotId")
-                val body = call.input("periodId", "quantity")
+                val body = call.input("periodId", "quantity", "expectedCostMinor", "expectedBalanceAfterMinor")
                 call.groupCommand("consume", body) { group, actor ->
                     val result = consume(group, actor, id, body)
                     Reply(201, result, "/api/v1/groups/$group/history?lotId=$id")
