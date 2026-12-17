@@ -1,5 +1,7 @@
 package ru.ngknn.nibby.data.repository
 
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.transformLatest
 import retrofit2.Response
 import ru.ngknn.nibby.data.mapper.toDomain
 import ru.ngknn.nibby.data.remote.api.AccountApi
@@ -22,12 +24,15 @@ import ru.ngknn.nibby.domain.model.auth.LoginInput
 import ru.ngknn.nibby.domain.model.auth.LogoutOutcome
 import ru.ngknn.nibby.domain.model.auth.RegisterInput
 import ru.ngknn.nibby.domain.model.auth.ResetPasswordInput
+import ru.ngknn.nibby.domain.model.auth.SessionState
+import ru.ngknn.nibby.domain.model.auth.SessionVerification
 import ru.ngknn.nibby.domain.model.auth.User
 import ru.ngknn.nibby.domain.repository.AuthRepository
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /** Открывает, восстанавливает и отзывает учетную сессию */
+@OptIn(ExperimentalCoroutinesApi::class)
 @Singleton
 internal class NetworkAuthRepository
     @Inject
@@ -38,7 +43,36 @@ internal class NetworkAuthRepository
         private val http: HttpExecutor,
         private val protectedCalls: ProtectedCalls,
     ) : AuthRepository {
-        override fun observeSession() = sessions.states
+        override fun observeSession() =
+            sessions.states.transformLatest { state ->
+                if (state !is SessionState.SignedIn || state.verification is SessionVerification.Cached) {
+                    emit(state)
+                } else {
+                    val lease = sessions.leases.value ?: return@transformLatest
+                    if (lease.accountId != state.user.id) return@transformLatest
+                    when (val profile = protectedCalls.read(lease, account::me) { it.toDomain() }) {
+                        is Outcome.Success -> {
+                            if (profile.value.id == lease.accountId) {
+                                emit(state.copy(user = profile.value))
+                            } else {
+                                sessions.expire(lease)
+                            }
+                        }
+
+                        is Outcome.Failure -> {
+                            when (profile.error) {
+                                is DomainError.SessionExpired, is DomainError.Forbidden, is DomainError.NotFound -> sessions.expire(lease)
+                                DomainError.AccountChanged, is DomainError.SessionRequired -> Unit
+                                else -> emit(state.copy(verification = SessionVerification.Cached(profile.error)))
+                            }
+                        }
+
+                        is Outcome.Indeterminate -> {
+                            emit(state.copy(verification = SessionVerification.Cached(profile.cause)))
+                        }
+                    }
+                }
+            }
 
         override suspend fun register(input: RegisterInput): Outcome<User> =
             startSession(201) { auth.register(it, RegisterRequestDto(input.email, input.displayName, input.password)) }

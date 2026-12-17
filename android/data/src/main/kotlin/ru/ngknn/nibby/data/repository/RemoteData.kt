@@ -40,6 +40,7 @@ import ru.ngknn.nibby.data.local.model.CachedSnapshot
 import ru.ngknn.nibby.data.local.model.SnapshotItem
 import ru.ngknn.nibby.data.mapper.toDomain
 import ru.ngknn.nibby.data.remote.api.GroupsApi
+import ru.ngknn.nibby.data.remote.dto.PageDto
 import ru.ngknn.nibby.data.remote.http.ConflictType
 import ru.ngknn.nibby.data.remote.http.NetworkAvailability
 import ru.ngknn.nibby.data.remote.http.NetworkStatus
@@ -124,6 +125,28 @@ internal class RemoteData
             call: suspend (RequestAttempt, PageRequest) -> Response<D>,
             map: (D, PageRequest) -> Page<T>,
         ): Flow<ReadState<Page<T>>> = observeDetailedPage(query, cache, asOf, call, Page<T>::without, map)
+
+        /** Сохраняет список одним снимком после успешного чтения всех страниц */
+        fun <D, T, I> observeCompletePage(
+            query: ReadQuery,
+            cache: SnapshotCodec<PageDto<D>>,
+            call: suspend (RequestAttempt, PageRequest) -> Response<PageDto<D>>,
+            id: (T) -> I,
+            map: (D) -> T,
+        ): Flow<ReadState<Page<T>>> =
+            observe(
+                ReadSpec(
+                    query = query,
+                    cache = cache,
+                    asOf = Page<T>::asOf,
+                    call = { attempt, _ -> readCompletePage(attempt, call, id, map) },
+                    map = { dto, _ ->
+                        require(dto.nextOffset == null)
+                        Page.create(dto.items.map(map), null, Instant.parse(dto.asOf))
+                    },
+                    omit = Page<T>::without,
+                ),
+            )
 
         /** Наблюдает страницу со своим заголовком и атомарно обновляет оба значения */
         fun <D, T> observeDetailedPage(
@@ -789,6 +812,28 @@ private data class SavedRead<T>(
     val value: T,
     val stored: Boolean,
 )
+
+/** Собирает страницы в серверном порядке и возвращает первый отказ целиком */
+internal suspend fun <D, T, I> readCompletePage(
+    attempt: RequestAttempt,
+    call: suspend (RequestAttempt, PageRequest) -> Response<PageDto<D>>,
+    id: (T) -> I,
+    map: (D) -> T,
+): Response<PageDto<D>> {
+    val items = linkedMapOf<I, D>()
+    var asOf: Instant? = null
+    var offset = 0
+    while (true) {
+        val request = PageRequest(limit = 100, offset = offset)
+        val response = call(attempt, request)
+        if (response.code() != 200) return response
+        val dto = requireNotNull(response.body())
+        val page = dto.toDomain(request, map)
+        asOf = minOf(asOf ?: page.asOf, page.asOf)
+        page.items.forEachIndexed { index, item -> items.putIfAbsent(id(item), dto.items[index]) }
+        offset = page.nextOffset ?: return Response.success(PageDto(items.values.toList(), null, asOf.toString()))
+    }
+}
 
 private fun List<SnapshotItem>.omitted(ids: Set<String>): Set<Int> =
     if (ids.isEmpty()) emptySet() else indices.filter { this[it].id in ids }.toSet()

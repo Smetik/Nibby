@@ -27,6 +27,15 @@ internal class NetworkHouseholdRepository
         private val api: GroupsApi,
         private val data: RemoteData,
     ) : HouseholdRepository {
+        override fun observeAllGroups(): Flow<ReadState<Page<Group>>> =
+            data.observeCompletePage(
+                ReadQuery(ReadArea.GROUP_LIST, "all-groups"),
+                cache = SnapshotCodecs.groups,
+                call = { attempt, page -> api.groups(attempt, page.limit, page.offset) },
+                id = Group::id,
+                map = { it.toDomain() },
+            )
+
         override fun observeGroups(page: PageRequest): Flow<ReadState<Page<Group>>> =
             data.observePage(
                 ReadQuery(ReadArea.GROUP_LIST, "groups", page = page),

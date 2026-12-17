@@ -37,6 +37,8 @@ internal class FakeHouseholdRepository : HouseholdRepository {
     var excludeResult: Outcome<Unit> = Outcome.Failure(DomainError.Offline)
     var deleteResult: Outcome<Unit> = Outcome.Failure(DomainError.Offline)
 
+    override fun observeAllGroups(): Flow<ReadState<Page<Group>>> = groupsFlow
+
     override fun observeGroups(page: PageRequest): Flow<ReadState<Page<Group>>> {
         calls.record("observeGroups", page)
         return groupsFlow

@@ -22,6 +22,9 @@ import ru.ngknn.nibby.domain.model.group.MembershipState
  * Подтвержденная потеря доступа сбрасывает выбор группы и закрывает ее снимки
  */
 interface HouseholdRepository {
+    /** Наблюдает целый снимок групп текущего аккаунта */
+    fun observeAllGroups(): Flow<ReadState<Page<Group>>>
+
     /** Наблюдает одну страницу доступных групп */
     fun observeGroups(page: PageRequest): Flow<ReadState<Page<Group>>>
 

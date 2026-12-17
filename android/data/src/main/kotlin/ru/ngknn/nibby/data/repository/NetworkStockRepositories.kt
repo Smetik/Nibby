@@ -22,6 +22,7 @@ import ru.ngknn.nibby.domain.model.stock.InventoryFilter
 import ru.ngknn.nibby.domain.model.stock.NewPurchase
 import ru.ngknn.nibby.domain.model.stock.PurchaseChange
 import ru.ngknn.nibby.domain.model.stock.PurchaseLot
+import ru.ngknn.nibby.domain.model.stock.StockScope
 import ru.ngknn.nibby.domain.repository.ConsumptionRepository
 import ru.ngknn.nibby.domain.repository.InventoryRepository
 import ru.ngknn.nibby.domain.repository.ProductCatalogRepository
@@ -49,6 +50,17 @@ internal class NetworkInventoryRepository
         override fun observeLots(
             groupId: GroupId,
             filter: InventoryFilter,
+        override fun observeAvailableLots(groupId: GroupId) =
+            data.observeCompletePage(
+                ReadQuery(ReadArea.STOCK, "available-lots", groupId),
+                cache = SnapshotCodecs.lots,
+                call = { attempt, page ->
+                    api.lots(attempt, groupId.wire, page.limit, page.offset, StockScope.AVAILABLE.name, null, null, null, null)
+                },
+                id = PurchaseLot::id,
+                map = { it.toDomain().also { lot -> require(lot.groupId == groupId) } },
+            )
+
             page: PageRequest,
         ) = data.observePage(
             ReadQuery(

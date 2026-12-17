@@ -15,6 +15,9 @@ import ru.ngknn.nibby.domain.model.stock.PurchaseLot
 
 /** Снимки партий и распоряжение доступным остатком */
 interface InventoryRepository {
+    /** Наблюдает целый снимок доступных партий группы */
+    fun observeAvailableLots(groupId: GroupId): Flow<ReadState<Page<PurchaseLot>>>
+
     /** Наблюдает страницу партий по фильтру с серверным порядком */
     fun observeLots(
         groupId: GroupId,

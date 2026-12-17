@@ -17,6 +17,9 @@ import ru.ngknn.nibby.domain.validation.textIssue
 class GetInventoryUseCase(
     private val repository: InventoryRepository,
 ) {
+    /** Наблюдает все доступные партии и обновляет снимок при новой подписке */
+    fun available(groupId: GroupId): Flow<ReadState<Page<PurchaseLot>>> = repository.observeAvailableLots(groupId)
+
     /** Проверяет [filter] и [page], затем наблюдает снимок одной страницы партий */
     operator fun invoke(
         groupId: GroupId,

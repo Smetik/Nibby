@@ -12,6 +12,9 @@ import ru.ngknn.nibby.domain.usecase.observePage
 class GetGroupsUseCase(
     private val repository: HouseholdRepository,
 ) {
+    /** Наблюдает все группы и обновляет снимок при новой подписке */
+    fun all(): Flow<ReadState<Page<Group>>> = repository.observeAllGroups()
+
     /** Возвращает поток страницы, заданной [page], с метаданными актуальности */
     operator fun invoke(page: PageRequest = PageRequest()): Flow<ReadState<Page<Group>>> =
         observePage(page) { repository.observeGroups(page) }
