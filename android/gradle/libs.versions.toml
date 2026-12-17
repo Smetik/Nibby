@@ -1,4 +1,6 @@
 [versions]
+camera = "1.5.3"
+barcodeScanning = "3.5.4"
 adaptive = "1.2.0"
 agp = "8.13.2"
 kotlin = "2.3.21"
@@ -29,6 +31,9 @@ compileSdk = "36"
 targetSdk = "36"
 
 [libraries]
+camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "camera" }
+camera-view = { module = "androidx.camera:camera-view", version.ref = "camera" }
+barcode-scanning = { module = "com.google.zxing:core", version.ref = "barcodeScanning" }
 compose-adaptive = { module = "androidx.compose.material3.adaptive:adaptive", version.ref = "adaptive" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
 androidx-navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "navigation" }

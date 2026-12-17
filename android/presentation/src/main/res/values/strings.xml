@@ -350,4 +350,13 @@
     <string name="buyout_seller">Продавец</string>
     <string name="group_member_title">Участник · %1$s</string>
     <string name="group_member_debt_blocks_removal">Исключение недоступно, пока у участника есть долги</string>
+    <string name="inventory">Холодильник</string>
+    <string name="barcode_title">Штрихкод продукта</string>
+    <string name="camera_rationale">Камера нужна для считывания штрихкода с упаковки. Код также можно ввести вручную</string>
+    <string name="camera_start">Сканировать камерой</string>
+    <string name="camera_stop">Остановить камеру</string>
+    <string name="camera_settings">Открыть настройки</string>
+    <string name="barcode_add_purchase">Добавить покупку</string>
+    <string name="barcode_find">Найти продукт</string>
+    <string name="barcode_add_manual">Добавить вручную</string>
 </resources>
