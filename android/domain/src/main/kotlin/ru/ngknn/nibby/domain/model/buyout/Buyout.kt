@@ -5,6 +5,7 @@ import ru.ngknn.nibby.domain.model.GroupId
 import ru.ngknn.nibby.domain.model.LotId
 import ru.ngknn.nibby.domain.model.MoneyMinor
 import ru.ngknn.nibby.domain.model.PeriodId
+import ru.ngknn.nibby.domain.model.ProductUnit
 import ru.ngknn.nibby.domain.model.Quantity
 import ru.ngknn.nibby.domain.model.ResourceVersion
 import ru.ngknn.nibby.domain.model.StockOperationId
@@ -43,6 +44,8 @@ data class Buyout private constructor(
     val transferId: StockOperationId?,
     val createdAt: Instant,
     val updatedAt: Instant,
+    val productName: String?,
+    val productUnit: ProductUnit?,
 ) {
     /** Фабрика проверенного предложения */
     companion object {
@@ -61,6 +64,8 @@ data class Buyout private constructor(
             transferId: StockOperationId?,
             createdAt: Instant,
             updatedAt: Instant,
+            productName: String? = null,
+            productUnit: ProductUnit? = null,
         ): Buyout {
             require(sellerUserId != buyerUserId && agreedQuantity.value > 0 && updatedAt >= createdAt)
             require((state == BuyoutState.COMPLETED) == (transferId != null))
@@ -82,6 +87,8 @@ data class Buyout private constructor(
                 transferId,
                 createdAt,
                 updatedAt,
+                productName,
+                productUnit,
             )
         }
     }

@@ -142,6 +142,18 @@ internal class PurchaseFinancialChangeDto(
 internal class ConsumptionCreateDto(
     val periodId: String,
     val quantity: Long,
+    val expectedCostMinor: Long? = null,
+    val expectedBalanceAfterMinor: Long? = null,
+)
+
+/** Данные предварительного расчета с сервера */
+@Serializable
+internal class ConsumptionQuoteDto(
+    val periodId: String,
+    val quantity: Long,
+    val costMinor: Long,
+    val balanceBeforeMinor: Long,
+    val balanceAfterMinor: Long,
 )
 
 /** Данные запасов и каталога на границе API */

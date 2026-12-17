@@ -3,6 +3,7 @@ package ru.ngknn.nibby.domain.model.history
 import ru.ngknn.nibby.domain.model.HistoryEventId
 import ru.ngknn.nibby.domain.model.LotId
 import ru.ngknn.nibby.domain.model.MoneyMinor
+import ru.ngknn.nibby.domain.model.ProductUnit
 import ru.ngknn.nibby.domain.model.Quantity
 import ru.ngknn.nibby.domain.model.ResourceVersion
 import ru.ngknn.nibby.domain.model.UserId
@@ -71,6 +72,7 @@ sealed interface HistoryDetails {
         val targetPeriod: AccountingPeriod?,
         val lotId: LotId,
         val name: String,
+        val unit: ProductUnit? = null,
     ) : HistoryDetails {
         init {
             require(period.id == movement.periodId && period.lotId == lotId)

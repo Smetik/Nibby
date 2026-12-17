@@ -198,6 +198,8 @@ internal class BuyoutRecord(
     val transferId: String?,
     val createdAt: String,
     val updatedAt: String,
+    val productName: String? = null,
+    val productUnit: String? = null,
 )
 
 /** Запись журнала */
@@ -245,6 +247,7 @@ internal class StockHistoryDetailsRecord(
     val targetPeriod: PeriodRecord?,
     val lotId: String,
     val name: String,
+    val unit: String? = null,
 ) : HistoryDetailRecord
 
 /** Снимки покупки в истории */

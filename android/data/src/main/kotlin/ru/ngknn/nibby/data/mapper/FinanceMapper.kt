@@ -23,6 +23,7 @@ import ru.ngknn.nibby.domain.model.MoneyMinor
 import ru.ngknn.nibby.domain.model.OffsetId
 import ru.ngknn.nibby.domain.model.PageRequest
 import ru.ngknn.nibby.domain.model.PeriodId
+import ru.ngknn.nibby.domain.model.ProductUnit
 import ru.ngknn.nibby.domain.model.Quantity
 import ru.ngknn.nibby.domain.model.ResourceVersion
 import ru.ngknn.nibby.domain.model.StockOperationId
@@ -155,6 +156,8 @@ internal fun BuyoutDto.toDomain(): Buyout {
         transferId?.uuid()?.let(::StockOperationId),
         Instant.parse(createdAt),
         Instant.parse(updatedAt),
+        productName,
+        productUnit?.let(ProductUnit::valueOf),
     )
 }
 

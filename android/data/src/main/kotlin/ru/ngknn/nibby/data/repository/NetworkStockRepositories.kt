@@ -12,17 +12,20 @@ import ru.ngknn.nibby.domain.model.Barcode
 import ru.ngknn.nibby.domain.model.CommandContext
 import ru.ngknn.nibby.domain.model.GroupId
 import ru.ngknn.nibby.domain.model.LotId
+import ru.ngknn.nibby.domain.model.MoneyMinor
 import ru.ngknn.nibby.domain.model.Page
 import ru.ngknn.nibby.domain.model.PageRequest
 import ru.ngknn.nibby.domain.model.ResourceVersion
 import ru.ngknn.nibby.domain.model.stock.CancelConsumptionInput
 import ru.ngknn.nibby.domain.model.stock.ConsumptionInput
+import ru.ngknn.nibby.domain.model.stock.ConsumptionQuote
 import ru.ngknn.nibby.domain.model.stock.DispositionInput
 import ru.ngknn.nibby.domain.model.stock.InventoryFilter
 import ru.ngknn.nibby.domain.model.stock.NewPurchase
 import ru.ngknn.nibby.domain.model.stock.PurchaseChange
 import ru.ngknn.nibby.domain.model.stock.PurchaseLot
 import ru.ngknn.nibby.domain.model.stock.StockScope
+import ru.ngknn.nibby.domain.repository.ConsumptionPreviewRepository
 import ru.ngknn.nibby.domain.repository.ConsumptionRepository
 import ru.ngknn.nibby.domain.repository.InventoryRepository
 import ru.ngknn.nibby.domain.repository.ProductCatalogRepository
@@ -47,9 +50,6 @@ internal class NetworkInventoryRepository
         private val api: StockApi,
         private val data: RemoteData,
     ) : InventoryRepository {
-        override fun observeLots(
-            groupId: GroupId,
-            filter: InventoryFilter,
         override fun observeAvailableLots(groupId: GroupId) =
             data.observeCompletePage(
                 ReadQuery(ReadArea.STOCK, "available-lots", groupId),
@@ -61,6 +61,9 @@ internal class NetworkInventoryRepository
                 map = { it.toDomain().also { lot -> require(lot.groupId == groupId) } },
             )
 
+        override fun observeLots(
+            groupId: GroupId,
+            filter: InventoryFilter,
             page: PageRequest,
         ) = data.observePage(
             ReadQuery(
@@ -170,7 +173,18 @@ internal class NetworkConsumptionRepository
     constructor(
         private val api: StockApi,
         private val data: RemoteData,
-    ) : ConsumptionRepository {
+    ) : ConsumptionRepository,
+        ConsumptionPreviewRepository {
+        override suspend fun quote(
+            group: GroupId,
+            input: ConsumptionInput,
+        ) = data.read({
+            api.consumptionQuote(it, group.wire, input.lotId.value.toString(), input.periodId.value.toString(), input.quantity.value)
+        }) { dto ->
+            require(dto.periodId.equals(input.periodId.value.toString(), ignoreCase = true) && dto.quantity == input.quantity.value)
+            ConsumptionQuote(MoneyMinor(dto.costMinor), dto.balanceBeforeMinor, dto.balanceAfterMinor)
+        }
+
         override suspend fun record(
             groupId: GroupId,
             input: ConsumptionInput,
@@ -187,7 +201,12 @@ internal class NetworkConsumptionRepository
                     groupId.wire,
                     input.lotId.value.toString(),
                     context.key,
-                    ConsumptionCreateDto(input.periodId.value.toString(), input.quantity.value),
+                    ConsumptionCreateDto(
+                        input.periodId.value.toString(),
+                        input.quantity.value,
+                        input.quote?.cost?.value,
+                        input.quote?.balanceAfter,
+                    ),
                 )
             },
         ) {
