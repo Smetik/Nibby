@@ -1723,6 +1723,8 @@ components:
         id: {type: string, format: uuid}
         groupId: {type: string, format: uuid}
         sourcePeriodId: {type: string, format: uuid}
+        productName: {type: string}
+        productUnit: {type: string, enum: [G, ML, PCS]}
         sellerUserId:
           description: >-
             Владелец исходного периода на момент предложения; не меняется после закрытия периода.
@@ -2192,10 +2194,12 @@ components:
       properties:
         periodId: {type: string, format: uuid}
         quantity: {$ref: '#/components/schemas/Quantity'}
+        expectedCostMinor: {type: integer, format: int64, minimum: 0}
+        expectedBalanceAfterMinor: {type: integer, format: int64}
       required: [periodId, quantity]
       description: >-
         periodId — ожидаемый текущий период. Автор определяется JWT, стоимость — сервером.
-        Проверяется фактический остаток, а не версия партии.
+        Проверяется фактический остаток. Поля расчета передаются вместе. При его изменении возвращается VERSION_CONFLICT.
 
     CancellationCreate:
       type: object
@@ -2547,6 +2551,7 @@ components:
         targetPeriod: {$ref: '#/components/schemas/NullablePeriod'}
         lotId: {type: string, format: uuid}
         name: {type: string}
+        unit: {type: string, enum: [G, ML, PCS]}
       required: [type, operation, period, targetPeriod, lotId, name]
 
     PurchaseHistoryDetails:

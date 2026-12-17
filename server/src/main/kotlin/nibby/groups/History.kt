@@ -42,20 +42,25 @@ internal fun Tx.history(group: UUID, page: Paging, filter: HistoryFilter): JsonO
     args += page.limit + 1
     args += page.offset
     val items = query(
-        """SELECT e.*,m.user_id,c.id AS cancellation_id FROM history_events e
+        """SELECT e.*,m.user_id,c.id AS cancellation_id,l.unit AS stock_unit FROM history_events e
            JOIN memberships m ON m.group_id=e.group_id AND m.id=e.actor_membership_id
            LEFT JOIN stock_operations c ON c.group_id=e.group_id AND c.cancel_of_id=e.resource_id
              AND e.resource_type='STOCK_OPERATION' AND e.kind='RECORD_CONSUMPTION'
+           LEFT JOIN stock_operations o ON o.group_id=e.group_id AND o.id=e.resource_id AND e.resource_type='STOCK_OPERATION'
+           LEFT JOIN lot_periods p ON p.group_id=o.group_id AND p.id=o.period_id
+           LEFT JOIN purchase_lots l ON l.group_id=p.group_id AND l.id=p.lot_id
            WHERE ${criteria.joinToString(" AND ")} ORDER BY e.sequence DESC LIMIT ? OFFSET ?""", *args.toTypedArray()
     ) {
         val payload = Json.parseToJsonElement(it.getString("payload")).jsonObject - "commandResult"
+        val details = payload.getValue("details").jsonObject
+        val unit = it.getString("stock_unit")
         val cancellation = it.getString("cancellation_id")
-        val response = if (cancellation == null) payload else {
-            val details = payload.getValue("details").jsonObject
+        var enriched = if (unit == null) details else details + ("unit" to JsonPrimitive(unit))
+        if (cancellation != null) {
             val operation = details.getValue("operation").jsonObject
-            val linkedOperation = JsonObject(operation + ("cancellationId" to JsonPrimitive(cancellation)))
-            payload + ("details" to JsonObject(details + ("operation" to linkedOperation)))
+            enriched = enriched + ("operation" to JsonObject(operation + ("cancellationId" to JsonPrimitive(cancellation))))
         }
+        val response = payload + ("details" to JsonObject(enriched))
         JsonObject(response + obj(
             "id" to it.getString("id"), "actorUserId" to it.getString("user_id"), "kind" to it.getString("kind"),
             "sequence" to it.getLong("sequence"), "resourceType" to it.getString("resource_type"),

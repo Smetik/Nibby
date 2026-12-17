@@ -145,7 +145,7 @@ internal fun Tx.dispose(group: UUID, actor: Member, lotId: UUID, input: JsonObje
     val kind = input.str("kind")
     if (kind !in setOf("DISCARD", "TAKE", "GIVE_TO_GROUP")) invalid("Неизвестный вид распоряжения")
     if ((kind == "DISCARD") != input.containsKey("quantity")) invalid("Проверьте количество для выбранного действия")
-    if (p.ownerUser != actor.userId && !(kind == "DISCARD" && l.payerUser == actor.userId))
+    if (p.ownerUser != actor.userId && !(kind == "DISCARD" && p.ownerUser == null && l.payerUser == actor.userId))
         fail(403, "FORBIDDEN", "Нет права распоряжаться этим остатком")
     val reason = if ("reason" in input) input.str("reason", 0, 500) else null
     val quantity = if (kind == "DISCARD") input.number("quantity", 1) else p.remaining

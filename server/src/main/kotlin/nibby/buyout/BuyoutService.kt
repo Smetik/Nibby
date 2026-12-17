@@ -58,6 +58,8 @@ internal class BuyoutService(private val tx: Tx) {
             fail(409, "STALE_REQUEST", "Изменились условия выкупа",
                 obj("resourceId" to period.id, "currentQuantity" to period.remaining, "state" to period.state))
         if (period.owner == actor.userId) fail(403, "FORBIDDEN", "Нельзя выкупить свой остаток")
+        if (repo.hasOpenDeal(group, period.id, period.remaining, actor.id))
+            fail(409, "INVALID_STATE", "Для остатка уже есть активное предложение")
         val id = repo.insert(group, actor.id, proposal)
         val result = repo.get(group, id)
         record(actor, "PROPOSE_BUYOUT", result, null)
@@ -72,7 +74,9 @@ internal class BuyoutService(private val tx: Tx) {
         if (request.version != expectedVersion)
             fail(409, "VERSION_CONFLICT", "Версия предложения изменилась", current(request))
         action.validateState(request.state)
-        if (action == BuyoutAction.CONFIRM_PAYMENT) {
+        if (action == BuyoutAction.ACCEPT && repo.hasOpenDeal(group, request.source, request.quantity))
+            fail(409, "INVALID_STATE", "Для остатка уже есть принятая сделка")
+        if (action == BuyoutAction.ACCEPT || action == BuyoutAction.CONFIRM_PAYMENT) {
             val period = repo.source(group, request.source)
             if (period.state != "ACTIVE" || period.owner != request.seller || period.remaining != request.quantity ||
                 !repo.participantsActive(group, id)) {
