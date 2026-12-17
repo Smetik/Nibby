@@ -1,3 +1,5 @@
+import kotlinx.kover.gradle.plugin.dsl.AggregationType
+import kotlinx.kover.gradle.plugin.dsl.CoverageUnit
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -83,6 +85,36 @@ dependencies {
     constraints {
         androidTestImplementation(libs.androidx.test.espresso.core) {
             because("Compose UI Test требует совместимую с Android API 36.1 инициализацию ввода")
+        }
+    }
+}
+
+kover {
+    reports {
+        filters {
+            includes {
+                classes(
+                    "ru.ngknn.nibby.presentation.*ViewModel*",
+                    "ru.ngknn.nibby.presentation.flow.ReadFlowsKt*",
+                    "ru.ngknn.nibby.presentation.*UiState*",
+                    "ru.ngknn.nibby.presentation.stock.BarcodeState*",
+                    "ru.ngknn.nibby.presentation.stock.PurchaseDraft*",
+                    "ru.ngknn.nibby.presentation.stock.PurchaseValidation*",
+                    "ru.ngknn.nibby.presentation.stock.PurchaseFormKt*",
+                    "ru.ngknn.nibby.presentation.finance.FinanceRulesKt*",
+                    "ru.ngknn.nibby.presentation.navigation.RoutesKt*",
+                    "ru.ngknn.nibby.presentation.UiProblemsKt*",
+                    "ru.ngknn.nibby.presentation.ui.theme.ThemeSelection*",
+                )
+            }
+            excludes {
+                classes("*_Factory*", "*_HiltModules*")
+            }
+        }
+        verify {
+            rule {
+                minBound(60, CoverageUnit.LINE, AggregationType.COVERED_PERCENTAGE)
+            }
         }
     }
 }
